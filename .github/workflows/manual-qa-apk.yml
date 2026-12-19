@@ -1,0 +1,46 @@
+name: Internal Android QA APK
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed full QA branch SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: android-qa
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.actor == 'sayyedtanveer' && github.triggering_actor == 'sayyedtanveer' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: qa-build
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: qa
+          persist-credentials: false
+      - name: Confirm reviewed QA revision
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: test "$(git rev-parse HEAD)" = "$REVISION"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: node tests/qa-identity.cjs
+      - run: npm install --global eas-cli@27.11.0
+      - name: Require free capacity and build
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_NO_DOTENV: '1'
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN"
+          eas account:usage rotihai-users-team --json --non-interactive | jq -e '
+            .account.name=="rotihai-users-team" and .account.plan=="Free" and
+            (.builds.android.plan | .used < .limit) and (.builds.plan | .used < .limit)' >/dev/null
+          eas build --profile qa --platform android --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
+          jq -e '.[0] | .status=="FINISHED" and .distribution=="INTERNAL" and .buildProfile=="qa"' "$RUNNER_TEMP/build.json"

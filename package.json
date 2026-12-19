@@ -34,6 +34,7 @@
     "expo-speech-recognition": "^58.0.1",
     "expo-splash-screen": "~58.0.14",
     "expo-status-bar": "^58.0.5",
+    "expo-updates": "~58.0.22",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-native": "0.88.1",

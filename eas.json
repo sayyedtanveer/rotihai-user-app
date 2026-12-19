@@ -3,8 +3,38 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "android": {"buildType": "apk"},
-      "ios": {"simulator": false}
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": false
+      }
+    },
+    "qa": {
+      "environment": "preview",
+      "channel": "qa",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "qa",
+        "EXPO_PUBLIC_API_BASE_URL": "https://rotihai-main-uzjl.onrender.com",
+        "EXPO_PUBLIC_WEB_BASE_URL": "https://rotihai-qa-frontend.onrender.com",
+        "EXPO_PUBLIC_WS_BASE_URL": "wss://rotihai-main-uzjl.onrender.com"
+      }
+    },
+    "qa-testflight": {
+      "extends": "qa",
+      "distribution": "store",
+      "ios": {
+        "simulator": false
+      }
+    },
+    "production": {
+      "distribution": "store",
+      "environment": "production",
+      "channel": "production"
     }
   }
 }

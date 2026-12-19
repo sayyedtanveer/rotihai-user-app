@@ -102,3 +102,13 @@ Verification date **2026-12-08 IST**. The audit covered the local development wo
 - Cross-checked 23 registered routes, screen source references, API endpoints and 17 declared dependency versions against this checkout. All 30 relative links in the changed Markdown resolved. Checked the 14 Mermaid edges for the flowchart syntax used here.
 - Matched the documented npm commands to package scripts. The testing section records the commands exercised. Build and startup instructions were checked against source and configuration.
 - Reviewed the new documentation for credentials and personal information.
+
+## RH-1 engineering workflow
+
+See [developer onboarding](CONTRIBUTING.md) and [security reporting](SECURITY.md). Only reviewed QA changes may be promoted.
+
+## QA Android updates
+
+The QA build profile selects the qa channel and the preview environment. New QA binaries use Expo Updates with an explicit QA runtime version and an embedded bundle for offline launch. Increment the native runtime identifier and its assertion before any change to native dependencies, config plugins or Android resources. Earlier APKs with updates disabled require a new installation. Keep the QA API, web and socket origins from the build profile when exporting a compatible update. Never publish an update from another environment.
+
+Before building for notifications, set QA_GOOGLE_SERVICES_FILE to the private Firebase client file matching the exact Android application ID. Confirm the Expo project's Android FCM credentials and backend push configuration separately. The configuration check is `node tests/qa-identity.cjs`. It does not test notification delivery.
