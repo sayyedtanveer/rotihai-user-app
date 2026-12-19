@@ -4,6 +4,7 @@ import {requireConnection,isConnected} from './connectivity';
 export type Customer = { id: string; name: string; phone: string; address: string | null; latitude: number | string | null; longitude: number | string | null };
 export type Session = { user: Customer; accessToken: string; refreshToken: string; isNewUser: boolean };
 export class ApiError extends Error {
+  otpFallback?: {id:string;retryAfterSeconds:number};
   constructor(public status: number, message: string,public code?:string,public quote?:unknown) { super(message); }
 }
 export async function customerApi<T>(path: string, body?: unknown, token?: string, method?: string, extraHeaders?: Record<string,string>): Promise<T> {
@@ -28,7 +29,14 @@ export async function customerApi<T>(path: string, body?: unknown, token?: strin
     try { data = raw ? JSON.parse(raw) : null; } catch {
       throw new ApiError(response.status, response.ok ? 'The service returned an unexpected response.' : 'The service is temporarily unavailable. Please try again.');
     }
-    if (!response.ok) throw new ApiError(response.status, data?.message || 'Request failed. Please try again.',data?.code,data?.quote);
+    if (!response.ok) {
+      const error=new ApiError(response.status,data?.message || 'Request failed. Please try again.',data?.code,data?.quote);
+      if(path==='/api/user/otp/send' && response.status===502 && data?.code==='WHATSAPP_UNCONFIRMED' &&
+          typeof data.fallbackId==='string' && data.fallbackId && data.retryAfterSeconds===60) {
+        error.otpFallback={id:data.fallbackId,retryAfterSeconds:data.retryAfterSeconds};
+      }
+      throw error;
+    }
     if(isRead){const cacheOwner=path==='/api/user/profile'&&token?data?.id:owner;
       if(path==='/api/user/profile'&&token&&data?.id)await bindCachedProfile(token,data.id);
       markCachedDelivery(path,cacheOwner,false);

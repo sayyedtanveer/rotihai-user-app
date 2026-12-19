@@ -45,10 +45,11 @@ export function LaunchScreen({ onContinue }: { onContinue: () => void }) {
   );
 }
 
-export function PhoneScreen({ onSubmit, onPrivacy, busy, error, provisional = false, initialPhone = "" }: ActionState & {
+export function PhoneScreen({ onSubmit, onPrivacy, busy, error, provisional = false, initialPhone = "", initialName="", method, onGuest }: ActionState & {
+  initialName?:string; method?:'whatsapp'|'default'|'paused'; onGuest?:()=>void;
   onSubmit: (phone: string,name?:string) => void; onPrivacy: () => void; provisional?: boolean; initialPhone?: string;
 }) {
-  const [phone, setPhone] = useState(initialPhone),[name,setName]=useState('');
+  const [phone, setPhone] = useState(initialPhone),[name,setName]=useState(initialName);
   const valid = /^[6-9][0-9]{9}$/.test(phone);
   return (
     <Page title="A little closer to home." subtitle={provisional ? "Homestyle meals from nearby kitchens. Start with your mobile number." : "Verify your number to access your account securely."} busy={busy} error={error}>
@@ -63,26 +64,37 @@ export function PhoneScreen({ onSubmit, onPrivacy, busy, error, provisional = fa
           autoComplete="tel-national" editable={!busy} />
       </View>
       {provisional && <Text style={styles.helper}>Already ordered with us? Use the same number. Your name is optional.</Text>}
-      <Button title={provisional ? "Continue" : "Send verification code"} disabled={!valid || busy} onPress={() => onSubmit(phone,name)} />
+      {method==='whatsapp' && <Text style={styles.channel}>We’ll send a 6-digit sign-in code to this number on WhatsApp.</Text>}
+      {method==='paused' && <Text style={styles.error}>Sign-in codes are paused. Please try again later.</Text>}
+      <Button title={method==='whatsapp' ? 'Send code on WhatsApp' : method==='default' ? 'Send verification code' : 'Continue'}
+        disabled={!valid || busy} onPress={() => onSubmit(phone,name)} />
+      {onGuest && <Button title="Browse as guest" secondary onPress={onGuest} disabled={busy} />}
       </View><Pressable accessibilityRole="link" onPress={onPrivacy} disabled={busy} style={styles.privacy}><Text style={styles.helper}>Your privacy matters. <Text style={styles.privacyLink}>Read our policy</Text></Text></Pressable>
     </Page>
   );
 }
 
-export function OtpScreen({ phone, codeLength, resendInSeconds, onVerify, onResend, onChangePhone, busy, error }: ActionState & {
+export function OtpScreen({ phone, codeLength, resendInSeconds, onVerify, onResend, onChangePhone, busy, error, channel, onSms, unconfirmed }: ActionState & {
+  channel?:'whatsapp'|'sms'|'default'; onSms?:()=>void; unconfirmed?:boolean;
   phone: string; codeLength: number; resendInSeconds: number;
   onVerify: (code: string) => void; onResend: () => void; onChangePhone: () => void;
 }) {
   const [code, setCode] = useState('');
   return (
-    <Page title="Verify your number" subtitle={'Enter the code sent to +91 ' + phone} busy={busy} error={error}>
-      <TextInput accessibilityLabel="Verification code" style={styles.input}
+    <Page title={unconfirmed ? 'Try another code' : channel==='whatsapp' ? 'Check WhatsApp' : channel==='sms' ? 'Check your SMS' : 'Verify your number'}
+      subtitle={unconfirmed ? 'We couldn’t confirm WhatsApp delivery to +91 '+phone+'. Request a new code to continue.' :
+        'Enter the latest code sent to +91 ' + phone + '. It expires in 5 minutes.'} busy={busy} error={error}>
+      {!unconfirmed && <><TextInput accessibilityLabel="Verification code" style={styles.input}
         value={code} onChangeText={value => setCode(value.replace(/\D/g, '').slice(0, codeLength))}
         keyboardType="number-pad" maxLength={codeLength} textContentType="oneTimeCode"
-        autoComplete="sms-otp" placeholder="Verification code" editable={!busy} />
-      <Button title="Verify and continue" disabled={code.length !== codeLength || busy} onPress={() => onVerify(code)} />
-      <Button title={resendInSeconds > 0 ? 'Resend in ' + resendInSeconds + 's' : 'Resend code'}
-        secondary disabled={busy || resendInSeconds > 0} onPress={() => { setCode(''); onResend(); }} />
+        autoComplete={channel==='whatsapp' ? 'one-time-code' : 'sms-otp'} placeholder="Verification code" editable={!busy} />
+      <Button title="Verify and continue" disabled={code.length !== codeLength || busy} onPress={() => onVerify(code)} /></>}
+      {resendInSeconds > 0 ? <Text style={styles.channel}>
+        {onSms ? 'Resend or switch to SMS in ' : 'Resend in '}{resendInSeconds}s
+      </Text> : <>
+        <Button title={channel==='default'||!channel ? 'Resend code' : 'Send another code on WhatsApp'} secondary disabled={busy} onPress={onResend} />
+        {onSms && <Button title="Send code by SMS instead" secondary disabled={busy} onPress={onSms} />}
+      </>}
       <Button title="Change mobile number" secondary disabled={busy} onPress={onChangePhone} />
     </Page>
   );
@@ -112,6 +124,7 @@ export function LocationScreen({ onUseCurrentLocation, onChooseAddress, busy, er
 }
 
 const styles = StyleSheet.create({
+  channel:{fontFamily:t.medium,fontSize:14,lineHeight:20,color:'#17634d',textAlign:'center'},
   brandRow:{flexDirection:'row',alignItems:'center',gap:11,marginBottom:20},
   brandMark:{width:46,height:46,borderRadius:15,backgroundColor:'#f6dfbb',alignItems:'center',justifyContent:'center'},
   brandInitial:{fontFamily:t.bold,fontSize:27,color:t.primary},
