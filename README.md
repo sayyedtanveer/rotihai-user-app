@@ -109,6 +109,6 @@ See [developer onboarding](CONTRIBUTING.md) and [security reporting](SECURITY.md
 
 ## QA Android updates
 
-The QA build profile selects the qa channel and the preview environment. New QA binaries use Expo Updates with native fingerprint matching and an embedded bundle for offline launch. Earlier APKs with updates disabled require a new installation. Keep the QA API, web and socket origins from the build profile when exporting a compatible update. Never publish an update from another environment.
+The QA build profile selects the qa channel and the preview environment. New QA binaries use Expo Updates with an explicit QA runtime version and an embedded bundle for offline launch. Increment the native runtime identifier and its assertion before any change to native dependencies, config plugins or Android resources. Earlier APKs with updates disabled require a new installation. Keep the QA API, web and socket origins from the build profile when exporting a compatible update. Never publish an update from another environment.
 
 Before building for notifications, set QA_GOOGLE_SERVICES_FILE to the private Firebase client file matching the exact Android application ID. Confirm the Expo project's Android FCM credentials and backend push configuration separately. The configuration check is `node tests/qa-identity.cjs`. It does not test notification delivery.
