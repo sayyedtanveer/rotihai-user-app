@@ -1,0 +1,16 @@
+name: Bug report
+description: Record a bug report without personal data or credentials
+labels: ["bug"]
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: Environment, build and reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true

@@ -102,3 +102,7 @@ Verification date **2026-12-08 IST**. The audit covered the local development wo
 - Cross-checked 23 registered routes, screen source references, API endpoints and 17 declared dependency versions against this checkout. All 30 relative links in the changed Markdown resolved. Checked the 14 Mermaid edges for the flowchart syntax used here.
 - Matched the documented npm commands to package scripts. The testing section records the commands exercised. Build and startup instructions were checked against source and configuration.
 - Reviewed the new documentation for credentials and personal information.
+
+## RH-1 engineering workflow
+
+See [developer onboarding](CONTRIBUTING.md) and [security reporting](SECURITY.md). Only reviewed QA changes may be promoted.

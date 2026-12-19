@@ -1,0 +1,45 @@
+name: Engineering checks
+on:
+  pull_request:
+    branches: [qa, main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  source:
+    name: Release source
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source and target
+        env:
+          SAME: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          set -eu
+          if [[ "$BASE" == main ]]; then
+            [[ "$SAME" == true && "$HEAD" == qa ]] || { echo "Use the repository QA branch. Emergency fixes require a reviewed policy exception."; exit 1; }
+          else
+            [[ "$HEAD" =~ ^(feature|bugfix|hotfix|refactor|docs)/[[:alnum:]]+-[0-9]+-[a-z0-9-]+$ || "$HEAD" =~ ^release/[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          fi
+  verify:
+    name: Project validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reject tracked private keys and common token patterns
+        run: |
+          set +e
+          git grep -IlE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|gh[pousr]_[a-zA-Z0-9]{32,}|AKIA[A-Z0-9]{16}' -- .
+          result=$?
+          test "$result" = 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: node tests/qa-identity.cjs

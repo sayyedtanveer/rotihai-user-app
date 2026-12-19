@@ -1,0 +1,16 @@
+name: Feature request
+description: Record a feature request without personal data or credentials
+labels: ["feature"]
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: Problem, user and proposed scope
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and test plan
+    validations:
+      required: true
