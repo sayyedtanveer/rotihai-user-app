@@ -69,11 +69,15 @@ test('public guest order response never becomes an existing-account session',asy
  }finally{await pendingPayment.clear('guest');global.fetch=oldFetch;process.env.EXPO_PUBLIC_API_BASE_URL=oldBase;}
 });
 
-test('customer recognition returns only normalized phone and existence, never login credentials',async()=>{
- const result=await entry.recognizeCustomer('+91 98765 43210',async phone=>{assert.equal(phone,'9876543210');return {exists:true,accessToken:'must-ignore',name:'Private name',address:'Private address'};});
- assert.deepEqual(result,{phone:'9876543210',exists:true});
- await assert.rejects(()=>entry.recognizeCustomer('invalid',async()=>({exists:true})));
- await assert.rejects(()=>entry.recognizeCustomer('9876543210',async()=>({})),/unavailable/);
+test('guest contact remains separate from customer profile and saved sessions',()=>{
+ assert.equal(entry.normalizeProvisionalPhone('+91 98765 43210'),'9876543210');
+ assert.equal(entry.isVerifiedProfile({id:'legacy',phone:'9876543210'}),false);
+ assert.equal(entry.isVerifiedProfile({id:'verified',phoneVerified:true}),true);
+ const token=(payload)=>'header.'+Buffer.from(JSON.stringify(payload)).toString('base64url')+'.signature';
+ assert.equal(entry.unexpiredCachedSession(token({exp:10,phoneVerified:true}),100),true);
+ assert.equal(entry.unexpiredCachedSession(token({exp:10}),100),false);
+ assert.equal(entry.unexpiredCachedSession(token({exp:10,phoneVerified:true}),10000),false);
+ assert.equal(entry.unexpiredCachedSession(token({exp:10,phoneVerified:true,purpose:'customer-refresh'}),100),false);
 });
 test('local contact name survives restart and is not transferred to a different phone',async()=>{
  const {provisionalContact}=load('src/core/storage/provisionalContact.ts');
@@ -112,21 +116,25 @@ test('failed or unconfirmed payment stays on the existing order and changed tota
 
 test('active banner matches web payment overrides and kitchen status',()=>{const {activeOrderPresentation:p}=load('src/application/user/orders/orderRules.ts');assert.equal(p('pending','pending').paymentPending,true);assert.match(p('pending','pending').label,/Waiting for payment/);assert.match(p('pending','paid').label,/admin confirmation/);assert.equal(p('preparing','paid').label,'Chef is preparing your food');assert.equal(p('out_for_delivery','paid').paymentPending,false);});
 
-test('MVP database session loads profile using server-issued token, never local profile',async()=>{
- const calls=[];const user={id:'db-customer',name:'Database Name',phone:'9876543210'};
- const session=await entry.databaseCustomerSession('+91 98765 43210','Entered Name',async(path,body,token,method,headers)=>{
-  calls.push({path,body,token,method,headers});
-  return path.endsWith('login-or-create')?{accessToken:'server-issued-test-token',user}:{...user,address:'Database address'};
+test('mobile sends proof to the shared OTP endpoint and accepts the existing Web customer ID',async()=>{
+ const user={id:'web-created',name:'Web Name',phone:'9876543210'};
+ const session=await entry.verifyCustomerSession({phone:'+91 98765 43210',name:'New Name',code:'654321',challengeId:'session-id'},{'X-RotiHai-Device':'synthetic-device'},async(path,body,_token,method,headers)=>{
+  assert.equal(path,'/api/user/otp/verify');
+  assert.equal(method,'POST');
+  assert.equal(headers['X-RotiHai-Device'],'synthetic-device');
+  assert.deepEqual(body,{phone:user.phone,name:'New Name',code:'654321',challengeId:'session-id'});
+  return {accessToken:'server-issued-test-token',user,isNewUser:false};
  });
- assert.equal(session.user.name,'Database Name');assert.equal(session.user.address,'Database address');
- assert.equal(calls[0].body.phone,'9876543210');assert.equal(calls[1].token,'server-issued-test-token');
- assert.equal(calls[1].headers['X-RotiHai-Require-Fresh'],'1');
+ assert.equal(session.user.id,'web-created');
+ assert.equal(session.user.name,'Web Name');
+ assert.equal(session.isNewUser,false);
 });
-test('MVP database session rejects missing token, mismatched customer and unavailable server',async()=>{
+test('mobile rejects missing session, mismatched phone, and provider failure',async()=>{
  const user={id:'db-customer',name:'Name',phone:'9876543210'};
- await assert.rejects(()=>entry.databaseCustomerSession(user.phone,undefined,async()=>({user})),/unexpected/);
- await assert.rejects(()=>entry.databaseCustomerSession(user.phone,undefined,async path=>path.endsWith('login-or-create')?{user,accessToken:'test'}:{...user,id:'other-customer'}),/does not match/);
- await assert.rejects(()=>entry.databaseCustomerSession(user.phone,undefined,async()=>{throw Error('Server unavailable');}),/Server unavailable/);
+ const proof={phone:user.phone,code:'123456',challengeId:'session-id'};
+ await assert.rejects(()=>entry.verifyCustomerSession(proof,{},async()=>({user})),/did not match/);
+ await assert.rejects(()=>entry.verifyCustomerSession(proof,{},async()=>({user:{...user,phone:'9876543211'},accessToken:'test'})),/did not match/);
+ await assert.rejects(()=>entry.verifyCustomerSession(proof,{},async()=>{throw Error('Server unavailable');}),/Server unavailable/);
 });
 
 test('explicit logout removes saved contact and guest receipt so prior orders cannot reappear',async()=>{
@@ -185,4 +193,39 @@ test('new customer and explicit logout require pincode before contact; valid ret
  assert.equal(entry.customerEntryScreen('home',true,false),'location');
  assert.equal(entry.customerEntryScreen('otp',true,true),'otp');
  assert.equal(entry.customerEntryScreen('name',true,true),'name');
+});
+
+test('tracking gate rejects pending, failed, cancelled, refunded and mismatched orders',()=>{const o={id:'a',status:'pending',paymentStatus:'pending'};assert.equal(rules.confirmedOrderTracking(o,'a'),false);for(const state of ['returned','reported','pending_verification','failed'])assert.equal(rules.confirmedOrderTracking({...o,paymentStatus:state},'a'),false);for(const state of ['cancelled','rejected','expired','failed','refunded'])assert.equal(rules.confirmedOrderTracking({...o,status:state,paymentStatus:'paid'},'a'),false);assert.equal(rules.confirmedOrderTracking({...o,paymentStatus:'paid'},'b'),false);assert.equal(rules.confirmedOrderTracking({...o,paymentStatus:'paid'},'a'),true);});
+
+test('support opens configured WhatsApp with minimal text and falls back to HTTPS',async()=>{
+ const {openSupport}=load('src/application/user/payments/supportChat.ts');
+ const urls=[];
+ await openSupport(async url=>{urls.push(url);},'81690 20290');
+ assert.deepEqual(urls,['whatsapp://send?phone=918169020290&text='+encodeURIComponent('Hi! I need help with ordering from RotiHai.')]);
+ urls.length=0;
+ await openSupport(async url=>{urls.push(url);if(url.startsWith('whatsapp:'))throw Error();},'+91 81690 20290','order/1');
+ assert.equal(urls.length,2);assert.equal(urls[1],'https://wa.me/918169020290?text='+encodeURIComponent('Hi RotiHai, I need help with my order order/1.'));
+ for(const invalid of [undefined,'123','+91hello'])await assert.rejects(openSupport(async()=>assert.fail(),invalid),/support number/);
+});
+
+test('support occupies browsing layout slots outside quantity, cart and checkout controls',()=>{
+ const screen=name=>fs.readFileSync(path.resolve(__dirname,'../src/presentation/user/screens/'+name+'.tsx'),'utf8');
+ assert.match(screen('DiscoveryScreen'),/position:"absolute".*alignItems:"flex-start".*<SupportChat\/>.*<SavedPaymentCard\/>.*<CravingBuddy/);
+ assert.match(screen('CatalogScreens'),/!menu&&<SupportChat\/>/);
+ assert.match(screen('DiscoveryScreen'),/explore&&<View[^>]*>\s*<SupportChat\/>/);
+ assert.equal(screen('CatalogScreens').match(/<SupportChat/g).length,1);
+ assert.doesNotMatch(screen('CheckoutScreen'),/<SupportChat/);
+});
+test('order acknowledgment is scoped, explicit, serialized and saved locally',()=>{
+ const source=fs.readFileSync(path.resolve(__dirname,'../src/presentation/user/screens/PaymentScreen.tsx'),'utf8');
+ const ui=fs.readFileSync(path.resolve(__dirname,'../src/presentation/user/components/CompactOrderPayment.tsx'),'utf8');
+ assert.match(source,/PaymentAttempt key=.*kind,id/);assert.match(source,/paid,setPaid.*useState\(false\)/);
+ assert.match(source,/if\(lock.current\)return;lock.current=true/);
+ assert.match(ui,/onPress=\{\(\)=>p.onPaid\(!p.paid\)\}/);
+ assert.match(ui,/disabled=\{!p.paid\|\|p.busy/);
+ assert.doesNotMatch(source,/setPaid\(true\)|request\([^\n]*payment-confirmed/);
+ assert.match(source,/latest.id!==id\|\|validatePayableAmount\(latest.total\)!==amount/);
+ assert.match(source,/await pendingPayment.save\(user.id,acknowledgment\)/);
+ assert.match(source,/review_required','suspicious.*Payment under review/);
+ assert.match(ui,/PaymentQR value=\{p.intent\}/);
 });

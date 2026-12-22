@@ -32,12 +32,14 @@ export function cartItemIssue(item: CartItem, products: Product[], chefs: Chef[]
   if (item.variantId) {
     const variant=product.variants?.find(v=>v.id===item.variantId);
     if (!variant?.isActive || !variant.isAvailable) return 'Selected size is unavailable';
-    if (item.quantity>variant.stockQuantity) return 'Selected quantity is out of stock';
-  } else if (item.quantity>product.stockQuantity) return 'Selected quantity is out of stock';
+    if (!product.madeToOrder && item.quantity>variant.stockQuantity) return 'Selected quantity is out of stock';
+  } else if (!product.madeToOrder && item.quantity>product.stockQuantity) return 'Selected quantity is out of stock';
   return null;
 }
 
 export function cartItemFromProduct(p:Product,chef:Chef|undefined,category:Category|undefined,options:{variant?:import('../../../core/api/models').Variant;quantity?:number;instructions?:string;offer?:import('../../../core/api/models').ProductOffer|null}={}):CartItem{
  const variant=options.variant,mode=effectiveFulfillmentMode(p,chef);
- return {key:p.id+':'+(variant?.id||''),id:p.id,name:p.name,image:p.image,price:variant?.price??p.price,quantity:options.quantity??1,chefId:p.chefId,chefName:chef?.name||'',categoryId:p.categoryId,categoryName:category?.name||'',variantId:variant?.id,variantName:variant?.name,specialInstructions:options.instructions,effectiveMode:mode,stockQuantity:variant?.stockQuantity??p.stockQuantity,offerPercentage:p.offerPercentage,offer:variant?null:options.offer===undefined?p.offer:options.offer};
+ return {key:p.id+':'+(variant?.id||''),id:p.id,name:p.name,image:p.image,price:variant?.price??p.price,quantity:options.quantity??1,chefId:p.chefId,chefName:chef?.name||'',categoryId:p.categoryId,categoryName:category?.name||'',variantId:variant?.id,variantName:variant?.name,specialInstructions:options.instructions,effectiveMode:mode,madeToOrder:p.madeToOrder,stockQuantity:variant?.stockQuantity??p.stockQuantity,offerPercentage:p.offerPercentage,offer:variant && !(options.offer ?? p.offer)?.id ? null : options.offer===undefined?p.offer:options.offer};
 }
+
+export const orderableVariants=(p:Pick<Product,'variants'|'madeToOrder'>)=>p.variants?.filter(v=>v.isActive&&v.isAvailable&&(p.madeToOrder||v.stockQuantity>0))||[];

@@ -1,0 +1,1 @@
+const test=require('node:test'),assert=require('node:assert/strict'),{validate}=require('../scripts/corpus-v32/validate.cjs');test('frozen1200 scenarios have independent fixture IDs, variant scopes and disjoint family partitions',()=>{const r=validate();assert.equal(r.cases,1200);assert.ok(r.uniqueQueries>=1000);});

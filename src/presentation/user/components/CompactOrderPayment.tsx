@@ -6,11 +6,11 @@ import {Button,ErrorView,currency} from './UI';
 import {PaymentQR} from './PaymentQR';
 import {theme as t} from '../theme/theme';
 
-type Props={amount:number;merchant:string;upiId?:string;intent:string;qr:boolean;paid:boolean;busy:boolean;ready:boolean;online:boolean;recorded:boolean;closed:boolean;unsafeRepeat:boolean;gpay:boolean|null;otherUpi:boolean|null;error:unknown;onPaid:(value:boolean)=>void;onQr:()=>void;onPay:(app:'gpay'|'upi')=>void;onConfirm:()=>void;onStatus:()=>void;onRetry:()=>void;onDetails:()=>void};
+type Props={acknowledged:boolean;support:React.ReactNode;amount:number;merchant:string;upiId?:string;intent:string;qr:boolean;paid:boolean;busy:boolean;ready:boolean;online:boolean;recorded:boolean;closed:boolean;unsafeRepeat:boolean;gpay:boolean|null;otherUpi:boolean|null;error:unknown;onPaid:(value:boolean)=>void;onQr:()=>void;onPay:(app:'gpay'|'upi')=>void;onConfirm:()=>void;onStatus:()=>void;onRetry:()=>void;onDetails:()=>void};
 export function CompactOrderPayment(p:Props){
  const insets=useSafeAreaInsets(),[copied,setCopied]=React.useState(false);
  const unavailable=p.busy||!p.ready||!p.online||!p.intent||p.unsafeRepeat;
- const active=!p.recorded&&!p.closed;
+ const active=!p.recorded&&!p.closed&&!p.acknowledged;
  async function copy(){if(p.upiId){try{await Clipboard.setStringAsync(p.upiId);setCopied(true);}catch{setCopied(false);}}}
  return <View style={s.page}>
   <ScrollView contentContainerStyle={s.content}>
@@ -19,7 +19,7 @@ export function CompactOrderPayment(p:Props){
    <View style={s.amountCard}>
     <Text style={s.merchant}>Paying {p.merchant}</Text>
     <Text style={s.amount}>{Number.isFinite(p.amount)?currency(p.amount):'Refresh total'}</Text>
-    {active&&<Text style={s.caption}>Pay this amount, then confirm below</Text>}
+    {active&&<Text style={s.caption}>After paying, return here. RotiHai will confirm your order after payment verification.</Text>}
     {!!p.upiId&&<Pressable onPress={()=>void copy()} accessibilityRole="button" accessibilityLabel={'Copy UPI ID '+p.upiId} style={s.upi}><Text selectable style={s.upiText}>{p.upiId}</Text><Text style={s.link}>{copied?'Copied':'Copy'}</Text></Pressable>}
    </View>
    <ErrorView error={p.error}/>
@@ -34,13 +34,15 @@ export function CompactOrderPayment(p:Props){
      {!!p.intent&&<Pressable accessibilityRole="button" accessibilityState={{expanded:p.qr}} onPress={p.onQr} style={s.qrRow}><Text style={s.link}>{p.qr?'Hide QR code':'Show QR code'}</Text><Text style={s.link}>{p.qr?'−':'+'}</Text></Pressable>}
      {p.qr&&<View style={s.qr}><PaymentQR value={p.intent}/><Text style={s.caption}>Scan from another device</Text></View>}
     </View>}
-    {p.unsafeRepeat&&<View style={s.card}><Text style={s.section}>Back from your payment app?</Text><Text style={s.caption}>If you paid, check the box below and complete payment. Please avoid paying twice.</Text><Pressable accessibilityRole="button" onPress={p.onStatus} disabled={p.busy||!p.online} style={s.textButton}><Text style={s.link}>Check payment status</Text></Pressable><Pressable accessibilityRole="button" onPress={p.onRetry} disabled={p.busy||!p.online} style={s.textButton}><Text style={s.caption}>Payment failed? Review retry</Text></Pressable></View>}
+    {p.unsafeRepeat&&<View style={s.card}><Text style={s.section}>Back from your payment app?</Text><Text style={s.caption}>If you paid, check the box below to save your acknowledgment. Please avoid paying twice.</Text><Pressable accessibilityRole="button" onPress={p.onStatus} disabled={p.busy||!p.online} style={s.textButton}><Text style={s.link}>Check payment status</Text></Pressable><Pressable accessibilityRole="button" onPress={p.onRetry} disabled={p.busy||!p.online} style={s.textButton}><Text style={s.caption}>Payment failed? Review retry</Text></Pressable></View>}
    </>}
    {(p.recorded||p.closed)&&<Text style={s.caption}>{p.closed?'This order can no longer be paid.':'Your payment declaration has been recorded. View your order for updates.'}</Text>}
+   {p.acknowledged&&!p.recorded&&!p.closed&&<Text style={s.caption}>Acknowledgment saved on this device. Payment verification is pending. Track your order or contact support for help.</Text>}
+   {p.support}
   </ScrollView>
   <View style={[s.footer,{paddingBottom:Math.max(insets.bottom,14)}]}>
-   {active?<><Pressable accessibilityRole="checkbox" accessibilityState={{checked:p.paid,disabled:p.busy}} disabled={p.busy} onPress={()=>p.onPaid(!p.paid)} style={[s.confirmRow,p.paid&&s.checkedRow]}><View style={[s.checkbox,p.paid&&s.checkedBox]}>{p.paid&&<Text style={s.tick}>✓</Text>}</View><View style={{flex:1,gap:3}}><Text style={s.checkLabel}>I paid {currency(p.amount)}</Text><Text style={s.small}>Check after completing your UPI payment</Text></View></Pressable>
-   <Button title={p.busy?'Confirming…':'Complete payment'} disabled={!p.paid||p.busy||!p.ready||!p.online||!Number.isFinite(p.amount)||p.amount<=0} onPress={p.onConfirm}/>
+   {active?<><Pressable accessibilityRole="checkbox" accessibilityState={{checked:p.paid,disabled:p.busy}} disabled={p.busy} onPress={()=>p.onPaid(!p.paid)} style={[s.confirmRow,p.paid&&s.checkedRow]}><View style={[s.checkbox,p.paid&&s.checkedBox]}>{p.paid&&<Text style={s.tick}>✓</Text>}</View><View style={{flex:1,gap:3}}><Text style={s.checkLabel}>I paid {currency(p.amount)}</Text><Text style={s.small}>I understand RotiHai will verify my UPI payment.</Text></View></Pressable>
+   <Button title={p.busy?'Saving…':'Save payment acknowledgment'} disabled={!p.paid||p.busy||!p.ready||!p.online||!Number.isFinite(p.amount)||p.amount<=0} onPress={p.onConfirm}/>
    <Pressable accessibilityRole="button" onPress={p.onDetails} disabled={p.busy} style={s.later}><Text style={s.caption}>Complete later</Text></Pressable></>:<Button title="View order" onPress={p.onDetails}/>}
   </View>
  </View>;

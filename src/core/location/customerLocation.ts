@@ -4,6 +4,11 @@ export type DeliveryAddress = {
   latitude: number; longitude: number; address: string; pincode: string; locationConfirmed?:boolean; locationSource?:string; locationPrecision?:string;
   accuracyMeters?:number; precision?:string; houseNumber: string; building?: string; street?: string; area?: string; city?: string; landmark: string; source: 'gps' | 'manual';
 };
+/** Reverse labels are optional; unavailable geocoding must not hide valid GPS coordinates. */
+export async function reverseGeocodeWithTimeout(point:{latitude:number;longitude:number},timeoutMs=4000){
+ let timer:ReturnType<typeof setTimeout>|undefined;
+ try{return await Promise.race([Location.reverseGeocodeAsync(point),new Promise<Awaited<ReturnType<typeof Location.reverseGeocodeAsync>>>(resolve=>{timer=setTimeout(()=>resolve([]),timeoutMs);})]);}catch{return [];}finally{clearTimeout(timer);}
+}
 export async function currentDeliveryLocation(): Promise<DeliveryAddress> {
   if (!(await Location.hasServicesEnabledAsync())) throw new Error('Turn on location services or choose an address manually.');
   const permission = await Location.requestForegroundPermissionsAsync();
@@ -11,7 +16,7 @@ export async function currentDeliveryLocation(): Promise<DeliveryAddress> {
   let timer:ReturnType<typeof setTimeout>|undefined;
   const position = await Promise.race([Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error('GPS is taking too long. Move near a window or search for your address.')),20000);})]).finally(()=>clearTimeout(timer));
   const { latitude, longitude } = position.coords;
-  const addresses = await Location.reverseGeocodeAsync({ latitude, longitude }).catch(() => []);
+  const addresses = await reverseGeocodeWithTimeout({ latitude, longitude });
   const address = addresses[0];
   return { latitude, longitude, accuracyMeters:position.coords.accuracy??undefined,
     address: address ? [address.streetNumber, address.street, address.district, address.city, address.region].filter(Boolean).join(', ') : '',
@@ -29,7 +34,7 @@ export async function searchDeliveryAddress(query: string,details?:{building:str
 }
 
 export async function reverseDeliveryPin(point:{latitude:number;longitude:number}){
- const results=await Location.reverseGeocodeAsync(point);
+ const results=await reverseGeocodeWithTimeout(point);
  const address=results[0];
  if(!address)throw new Error('Address details could not be found for this pin. Check the street, area and pincode below.');
  return {street:address.street||'',area:address.district||address.subregion||'',city:address.city||'',pincode:address.postalCode||''};

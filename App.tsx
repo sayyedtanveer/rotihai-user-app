@@ -1,11 +1,12 @@
 import React from 'react';
 import {useFonts} from 'expo-font';
 import {StartupSplash} from './src/presentation/user/screens/StartupSplash';
-import { View } from 'react-native';
+import { StatusBar as NativeStatusBar, Text, View } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 import { StatusBar } from 'expo-status-bar';
 
+import { sharedUsbTestMode } from './src/core/api/apiBase';
 import { AppProviders } from './src/core/providers/AppProviders';
 import { UserAppNavigator } from './src/presentation/user/navigation/UserAppNavigator';
 
@@ -17,6 +18,9 @@ export default function App() {
   return (
     <View style={{flex:1,backgroundColor: '#fbf8f4'}} onLayout={() => { void SplashScreen.hideAsync().catch(() => {}); }}><AppProviders>
       <StatusBar style="dark" />
+      {sharedUsbTestMode && <Text style={{ paddingTop: (NativeStatusBar.currentHeight ?? 0) + 8, paddingHorizontal: 16, paddingBottom: 4, color: '#762719', fontWeight: '600' }}>
+        TEST MODE · Use synthetic details only
+      </Text>}
       <UserAppNavigator />
     </AppProviders></View>
   );

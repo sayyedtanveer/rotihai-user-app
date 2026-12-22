@@ -1,5 +1,5 @@
 import type {PaymentSettings} from '../../../core/api/models';
-export type PendingPayment={id:string;kind:'order'|'subscription';amount:number;phase:'ready'|'launching'|'returned'|'launch_failed'|'reported'|'backend_recorded'|'closed';createdAt:string;reference?:string;referenceSubmitted?:boolean;cartKey?:string;cartSignature?:string;deliveryAddress?:string;guestReceipt?:{phone:string}};
+export type PendingPayment={id:string;kind:'order'|'subscription';amount:number;phase:'ready'|'launching'|'returned'|'launch_failed'|'reported'|'backend_recorded'|'closed';createdAt:string;reference?:string;paymentAccessToken?:string;referenceSubmitted?:boolean;cartKey?:string;cartSignature?:string;cartReleased?:boolean;deliveryAddress?:string;guestReceipt?:{phone:string}};
 export function paymentStatusLabel(status:string,reported=false){if(status==='pending_verification'||reported)return 'Payment submitted — awaiting confirmation';if(['paid','confirmed','verified','completed'].includes(status))return 'Payment recorded by RotiHai';if(status==='failed')return 'Payment failed';if(status==='cancelled')return 'Payment cancelled';return 'Payment pending';}
 export function validatePayableAmount(value:unknown){const amount=Number(value);if(!Number.isFinite(amount)||amount<=0)throw new Error('A current payable amount is required. Refresh this order before paying.');return Math.round(amount*100)/100;}
 export function buildWebUpiUri(settings:PaymentSettings){
@@ -14,8 +14,18 @@ export function paymentAppUri(upi:string,platform:string,app:'gpay'|'upi'){
  return platform==='ios'?upi.replace('upi://','gpay://upi/'):upi.replace('upi://','tez://');
 }
 export const backendPaymentRecorded=(status?:string)=>['paid','confirmed','verified','completed'].includes(status||'');
-export function cartSignature(items:Array<{id:string;variantId?:string;quantity:number}>){return items.map(i=>i.id+':'+(i.variantId||'')+':'+i.quantity).sort().join('|');}
-export function canClearPaidBasket(pending:PendingPayment,current:Array<{id:string;variantId?:string;quantity:number}>){return !!pending.cartSignature&&pending.cartSignature===cartSignature(current);}
+export function reconcileSavedOrderPayment(saved:PendingPayment|null,order:{id:string;status:string;paymentStatus:string}):PendingPayment|null {
+ if(!saved||saved.kind!=='order'||saved.id!==order.id)return saved;
+ const phase:PendingPayment['phase']=['delivered','completed','cancelled','rejected','expired','failed','refunded'].includes(order.status)
+  ? 'closed' : backendPaymentRecorded(order.paymentStatus) ? 'backend_recorded' : saved.phase;
+ return phase===saved.phase?saved:{...saved,phase};
+}
+export function cartSignature(items:Array<{id:string;variantId?:string;quantity:number;specialInstructions?:string|null}>){
+ // Retain legacy references for ordinary baskets; include exact cooking text when present.
+ if(!items.some(i=>typeof i.specialInstructions==='string'&&i.specialInstructions.length>0))return items.map(i=>i.id+':'+(i.variantId||'')+':'+i.quantity).sort().join('|');
+ return 'notes-v1:'+JSON.stringify(items.map(i=>[i.id,i.variantId||'',i.quantity,i.specialInstructions??'']).sort((a,b)=>{const left=JSON.stringify(a),right=JSON.stringify(b);return left<right?-1:left>right?1:0;}));
+}
+export function canClearPaidBasket(pending:PendingPayment,current:Array<{id:string;variantId?:string;quantity:number;specialInstructions?:string|null}>){return !pending.cartReleased&&!!pending.cartSignature&&pending.cartSignature===cartSignature(current);}
 
 // The subscription endpoint saves a transaction ID for admin review; the legacy order endpoint marks paid and must not be used as settlement proof.
 export const manualReferenceEndpoint=(kind:'order'|'subscription',id:string)=>kind==='subscription'?'/api/subscriptions/'+encodeURIComponent(id)+'/payment-confirmed':null;
@@ -48,3 +58,5 @@ export async function confirmDeclaredOrder(id:string,amount:number,accepted:bool
  if(!backendPaymentRecorded(confirmed.paymentStatus))throw new Error('Your confirmation is still being processed. Check payment status before trying again.');
  return confirmed;
 }
+
+export function confirmedOrderTracking(order:{id:string;status:string;paymentStatus:string},expectedId:string){return !!expectedId&&order.id===expectedId&&!['cancelled','rejected','expired','failed','refunded'].includes(order.status)&&backendPaymentRecorded(order.paymentStatus);}

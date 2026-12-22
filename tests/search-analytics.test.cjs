@@ -1,0 +1,67 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const root=path.resolve(__dirname,'..'),cache=new Map();
+function load(file){const absolute=path.resolve(root,file);if(cache.has(absolute))return cache.get(absolute).exports;const m={exports:{}};cache.set(absolute,m);const code=ts.transpileModule(fs.readFileSync(absolute,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;new Function('require','module','exports',code)(name=>name.startsWith('.')?load(path.resolve(path.dirname(absolute),name+'.ts')):require(name),m,m.exports);return m.exports;}
+const {SearchTelemetryQueue}=load('src/core/analytics/searchTelemetryQueue.ts'),{beginSearchAttempt,buildSearchEvent,redactSearch}=load('src/core/analytics/searchEvent.ts'),{searchFood}=load('src/application/user/catalog/hybridSearch.ts');
+const chefs=[{id:'k1',name:'Copper Kitchen',isActive:true,isCurrentlyOpen:true}],products=[{id:'p1',chefId:'k1',name:'Steamed Momos',categoryId:'c1',price:100,isVeg:true,isAvailable:true,stockQuantity:4},{id:'p2',chefId:'k1',name:'Veg Frankie',categoryId:'c1',price:120,isVeg:true,isAvailable:true,stockQuantity:4}],categories=[{id:'c1',name:'Snacks'}];
+const event=async(query,source='TEXT',ps=products,cs=chefs)=>buildSearchEvent(beginSearchAttempt(query,source,true),{result:await searchFood(query,ps,cs,categories),durationMs:10,appVersion:'1',platform:'android',restaurantIds:cs.map(c=>c.id)});
+const schedule=()=>0;
+test('typed submission records food, results and constraint-free metadata',async()=>{const e=await event('momos');assert.equal(e.outcome,'RESULTS_FOUND');assert.equal(e.source,'TEXT');assert.equal(e.productCount,1);assert.equal(e.restaurantCount,1);assert.equal(e.products[0].id,'p1');assert.deepEqual(e.constraints.requirements,[]);});
+test('voice search keeps raw and normalized utterances out of telemetry',async()=>{const e=await event('मुझे मोमोज चाहिए','VOICE');assert.equal(e.originalQuery,'');assert.equal(e.normalizedQuery,'');assert.equal(e.source,'VOICE');assert.ok(!/[\u0900-\u097f]/.test(e.normalizedQuery));assert.equal(e.productCount,1);});
+test('ambiguous Android speech retains diagnostics without retaining transcript',async()=>{const e=await event('मोम है क्या','VOICE');assert.equal(e.originalQuery,'');assert.equal(e.normalizedQuery,'');assert.equal(e.outcome,'CLARIFICATION_REQUIRED');assert.equal(e.productCount,0);assert.equal(e.diagnostics.speechUncertain,true);});
+test('unknown item does not fabricate a recognized food',async()=>{const e=await event('zorbly');assert.equal(e.food,'');assert.equal(e.productCount,0);});
+test('category scope is captured',async()=>{const e=await event('Snacks');assert.equal(e.category,'snack');assert.deepEqual(e.scope.categoryIds,['c1']);});
+test('explicit constraints are retained without treating unknown metadata as compliant',async()=>{const e=await event('momos without onion under 150');assert.equal(e.productCount,0);assert.equal(e.constraints.budget,150);assert.ok(e.constraints.requirements.some(r=>r.kind==='exclusion'&&r.value==='onion'));});
+for(const [condition,expected]of [[{stockQuantity:0},'OUT_OF_STOCK'],[{isAvailable:false},'PRODUCT_UNAVAILABLE']])test('unavailable dish is discovered '+expected,async()=>{const e=await event('momos','TEXT',[{...products[0],...condition}]);assert.equal(e.outcome,'RESULTS_FOUND');assert.ok(e.products[0].availability.includes(expected));});
+for(const [condition,expected]of [[{isActive:false},'RESTAURANT_INACTIVE'],[{isCurrentlyOpen:false},'RESTAURANT_CLOSED']])test('unavailable restaurant is discovered '+expected,async()=>{const e=await event('momos','TEXT',products,[{...chefs[0],...condition}]);assert.equal(e.outcome,'RESULTS_FOUND');assert.ok(e.products[0].availability.includes(expected));});
+test('technical failure, cancellation and speech uncertainty are explicit outcomes',()=>{for(const outcome of ['SEARCH_ERROR','SEARCH_CANCELLED','CLARIFICATION_REQUIRED']){const e=buildSearchEvent(beginSearchAttempt('', 'VOICE',true),{outcome,durationMs:5,appVersion:'1',platform:'android',speechUncertain:outcome==='CLARIFICATION_REQUIRED'});assert.equal(e.outcome,outcome);assert.equal(e.products.length,0);}});
+test('queue never builds or delivers payload on enqueue, and deduplicates attempts',async()=>{let builds=0,sends=0;const q=new SearchTelemetryQueue(async()=>sends++,async()=>true,Date.now,schedule);for(let i=0;i<30;i++)q.enqueue('same',()=>{builds++;return{};});assert.equal(builds,0);assert.equal(sends,0);assert.equal(q.size,1);await q.flush();assert.equal(builds,1);assert.equal(sends,1);q.enqueue('same',()=>{});assert.equal(q.size,0);q.dispose();});
+test('unresolved analytics request never blocks caller or search',async()=>{let release;const q=new SearchTelemetryQueue(()=>new Promise(r=>release=r),async()=>true,Date.now,schedule);q.enqueue('slow',()=>({}));const pending=q.flush();await Promise.resolve();const r=await searchFood('momos',products,chefs,categories);assert.equal(r.totalProducts,1);release();await pending;q.dispose();});
+test('offline queue remains bounded and expires without indefinite delivery',async()=>{let now=0,sends=0;const q=new SearchTelemetryQueue(async()=>sends++,async()=>false,()=>now,schedule);for(let i=0;i<100;i++)q.enqueue(String(i),()=>({}));assert.equal(q.size,40);await q.flush();assert.equal(sends,0);now=600001;await q.flush();assert.equal(q.size,0);q.dispose();});
+test('retry budget is three attempts with backoff; errors never escape',async()=>{let now=0,sends=0;const q=new SearchTelemetryQueue(async()=>{sends++;throw Error('timeout');},async()=>true,()=>now,schedule);q.enqueue('a',()=>({}));await q.flush();await q.flush();assert.equal(sends,1);now=2001;await q.flush();assert.equal(sends,2);now=10002;await q.flush();assert.equal(sends,3);assert.equal(q.size,0);q.dispose();});
+test('client errors are dropped, 429 can retry',async()=>{for(const status of [400,401,403,413,429]){const q=new SearchTelemetryQueue(async()=>{throw{status};},async()=>true,Date.now,schedule);q.enqueue('a',()=>({}));await q.flush();assert.equal(q.size,status===429?1:0);q.dispose();}});
+test('background pauses delivery, foreground resumes; dispose discards pending user data',async()=>{let sends=0;const q=new SearchTelemetryQueue(async()=>sends++,async()=>true,Date.now,schedule);q.enqueue('a',()=>({}));q.foreground(false);await q.flush();assert.equal(sends,0);q.foreground(true);await q.flush();assert.equal(sends,1);q.enqueue('b',()=>({}));q.dispose();await q.flush();assert.equal(sends,1);assert.equal(q.size,0);});
+test('sensitive text redacted client-side before transport',()=>{const s=redactSearch('momos OTP 123456 phone 9876543210 password secret');assert.ok(!s.includes('123456'));assert.ok(!s.includes('9876543210'));assert.ok(!s.includes('secret'));});
+test('instrumentation overhead benchmark (synthetic host, not device latency)',async()=>{const run=async(enabled)=>{const q=new SearchTelemetryQueue(async()=>{},async()=>true,Date.now,schedule),times=[];for(let i=0;i<120;i++){const start=performance.now(),a=enabled?beginSearchAttempt('momos','TEXT',true):null,r=await searchFood('momos',products,chefs,categories);if(enabled)q.enqueue(a.eventId,()=>buildSearchEvent(a,{result:r,durationMs:0,appVersion:'1',platform:'android'}));times.push(performance.now()-start);}q.dispose();times.sort((a,b)=>a-b);return{median:times[60],p95:times[114]};};await run(false);const before=await run(false),after=await run(true);console.log('ANALYTICS_HOST_BENCHMARK',JSON.stringify({before,after}));assert.ok(after.p95-before.p95<20);});
+
+test('payload construction exceptions share the bounded retry budget',async()=>{let now=0,builds=0;const q=new SearchTelemetryQueue(async()=>{throw Error('must not send');},async()=>true,()=>now,schedule);q.enqueue('a',()=>{builds++;throw Error('build failed');});await q.flush();now=2001;await q.flush();now=10002;await q.flush();assert.equal(builds,3);assert.equal(q.size,0);q.dispose();});
+
+test('delivery observer reports acceptance without allowing UI errors to break delivery',async()=>{const notes=[];let sent=0;const q=new SearchTelemetryQueue(async()=>{sent++;},async()=>true,Date.now,schedule,n=>{notes.push(n);throw Error('observer failed');});q.enqueue('a',()=>({}));await q.flush();assert.equal(sent,1);assert.deepEqual(notes,['queued','accepted by server']);assert.equal(q.size,0);q.dispose();});
+
+
+const {SearchConsent,consentStorageKey}=load('src/core/analytics/searchConsent.ts');
+test('consent starts off, is account/policy scoped and never imports the old global opt-in',async()=>{
+ const reads=[],values=new Map([['craving-analytics-consent-v1','yes']]),gate=new SearchConsent({getItem:async key=>{reads.push(key);return values.get(key)||null;},setItem:async(key,value)=>values.set(key,value)});
+ assert.equal(gate.permits('account:a'),false);await gate.select('account:a',true);assert.equal(gate.permits('account:a'),false);gate.toggle('account:a');assert.equal(gate.permits('account:a'),true);await gate.select('account:b',true);assert.equal(gate.permits('account:b'),false);assert.ok(reads.every(key=>key.includes('search-analytics-v1:account%3A')));assert.ok(!reads.includes('craving-analytics-consent-v1'));assert.notEqual(consentStorageKey('account:a'),consentStorageKey('account:b'));
+});
+
+test('late account consent load cannot enable a different account or accept an old pending attempt',async()=>{
+ const pending={},gate=new SearchConsent({getItem:key=>new Promise(resolve=>pending[key]=resolve),setItem:async()=>{}});
+ const a=gate.select('account:a',true),b=gate.select('account:b',true);pending[consentStorageKey('account:a')]('yes');await a;assert.equal(gate.permits('account:b'),false);pending[consentStorageKey('account:b')]('yes');await b;assert.equal(gate.permits('account:b'),true);assert.equal(gate.permits('account:a'),false);gate.dispose();assert.equal(gate.permits('account:b'),false);
+});
+
+test('guest consent is temporary and rapid changes preserve the last stored choice',async()=>{
+ const writes=[],gate=new SearchConsent({getItem:async()=>null,setItem:async(key,value)=>{writes.push([key,value]);}});
+ await gate.select('guest-session',false);gate.toggle('guest-session');assert.equal(gate.permits('guest-session'),true);await gate.select('account:a',true);assert.equal(gate.permits('account:a'),false);gate.toggle('account:a');gate.toggle('account:a');await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(writes.map(write=>write[1]),['yes','no']);await gate.select('guest-session',false);assert.equal(gate.permits('guest-session'),false);
+});
+
+test('provisional speech with results retains uncertainty and exact search/catalog attribution',async()=>{
+ const result=await searchFood('momos',products,chefs,categories);result.feedback={kind:'speech-uncertain',text:'private transcript text'};
+ const e=buildSearchEvent(beginSearchAttempt('My Hindi OTP १२३४५६ home address','VOICE',true),{result,durationMs:1,appVersion:'1',platform:'android'});
+ assert.equal(e.diagnostics.speechUncertain,true);assert.equal(e.searchVersion,'craving-buddy-3.2-20261128');assert.equal(e.diagnostics.catalog.scope,'area');assert.equal(e.diagnostics.catalog.completeness,'unknown');assert.equal(e.scope.complete,false);assert.ok(e.diagnostics.catalogReferences.productIds.includes('p1'));assert.equal(e.clarification,'');assert.ok(!JSON.stringify(e).includes('१२३४५६'));assert.ok(!JSON.stringify(e).includes('private transcript'));
+});
+
+test('unreviewed ingredient terms are omitted from telemetry without changing active search requirements',async()=>{
+ const result=await searchFood('momos without onion',products,chefs,categories);result.intent.requirements.push({kind:'exclusion',value:'RahulHouseBlockC'});
+ const e=buildSearchEvent(beginSearchAttempt('momos','TEXT',true),{result,durationMs:1,appVersion:'1',platform:'android'});assert.ok(!JSON.stringify(e).includes('RahulHouseBlockC'));assert.ok(e.constraints.requirements.some(x=>x.kind==='exclusion'&&x.value==='[not collected]'));assert.equal(e.diagnostics.omittedConstraintValues,1);assert.ok(result.intent.requirements.some(x=>x.value==='RahulHouseBlockC'));
+});
+
+
+test('error-only and recognition-only attempts preserve new reasons without requiring search results',()=>{
+ const error=buildSearchEvent(beginSearchAttempt('private words','TEXT',true),{outcome:'SEARCH_ERROR',durationMs:1,appVersion:'1',platform:'android'});assert.equal(error.diagnostics.primaryReason,'INFRASTRUCTURE');assert.deepEqual(error.diagnostics.contributingReasons,['INFRASTRUCTURE']);assert.equal(error.diagnostics.errorCode,'SEARCH_EXECUTION');
+ const speech=buildSearchEvent(beginSearchAttempt('private words','VOICE',true),{outcome:'CLARIFICATION_REQUIRED',speechUncertain:true,durationMs:1,appVersion:'1',platform:'android'});assert.equal(speech.diagnostics.primaryReason,'ASR_UNCERTAIN');assert.equal(speech.diagnostics.speechUncertain,true);assert.ok(!JSON.stringify(speech).includes('private words'));
+});
+
+test('event retains the exact published reviewed-vocabulary version',async()=>{
+ const result=await searchFood('momos',products,chefs,categories);result.observation.diagnostics.vocabularyVersion='reviewed-1795840000000';
+ const e=buildSearchEvent(beginSearchAttempt('momos','TEXT',true),{result,durationMs:1,appVersion:'1',platform:'android'});assert.equal(e.diagnostics.vocabularyVersion,'reviewed-1795840000000');
+});
