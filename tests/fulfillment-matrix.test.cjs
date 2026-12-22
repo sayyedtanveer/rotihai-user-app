@@ -6,7 +6,7 @@ const category={id:'category',name:'Configured meals',requiresDeliverySlot:true}
 const kitchen=(mode='both',overrides={})=>({id:'chef',name:'Fixture chef',fulfillmentMode:mode,isActive:true,isCurrentlyOpen:true,latitude:19.07,longitude:72.88,...overrides});
 const dish=(mode='inherit',overrides={})=>({id:'dish',name:'Fixture dish',description:'Fixture',chefId:'chef',categoryId:category.id,fulfillmentMode:mode,price:20,isAvailable:true,stockQuantity:20,...overrides});
 function item(mode,id=mode){return menu.cartItemFromProduct(dish('inherit',{id,effectiveMode:mode}),kitchen(),category);}
-const reference=process.env.ROTIHAI_TEST_BACKEND_ROOT||path.resolve(root,'../Replitrotihai'),hasReference=fs.existsSync(path.join(reference,'server/routes.ts'));
+const reference=process.env.ROTIHAI_TEST_BACKEND_ROOT,hasReference=Boolean(reference);
 let backendProductHandler,webSlotsFactory;
 if(hasReference){
  const source=fs.readFileSync(path.join(reference,'server/routes.ts'),'utf8'),sf=ts.createSourceFile('routes.ts',source,ts.ScriptTarget.Latest,true);let handler;
