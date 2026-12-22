@@ -49,11 +49,6 @@ test('real geocoding request includes separate building street area pincode and 
  await location.searchDeliveryAddress('Fixture address',address);assert.equal(sent.path,'/api/geocode-full-address');for(const key of ['building','street','area','pincode','city'])assert.equal(sent.body[key],address[key]);
 });
 
-test('approximate map suggestions require deliberate selection; rooftop and saved confirmed pins can be reviewed as shown',()=>{
- for(const precision of ['pincode','area','street','legacy']){assert.equal(rules.needsMapSelection(precision),true);assert.equal(rules.needsMapSelection(precision,true),false);}
- assert.equal(rules.needsMapSelection('rooftop'),false);assert.equal(rules.needsMapSelection('customer_selected'),false);
-});
-
 test('GPS pin assistance preserves coordinates, guards a different pincode and leaves address text untouched',()=>{
  const point={latitude:19.07,longitude:72.88,pincode:'400070',accuracyMeters:15,street:'GPS street'};
  assert.deepEqual(rules.deliveryGpsPin(point,'400070'),{latitude:19.07,longitude:72.88,accuracyMeters:15});

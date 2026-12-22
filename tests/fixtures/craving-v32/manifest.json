@@ -1,0 +1,24 @@
+{
+  "version": "3.2-independent-synthetic-1",
+  "caseSha256": "d2cc76ba05abb7336f0e645c8b0d37746822c6c0b1063aecb792099c1113b210",
+  "cases": 1200,
+  "frameFamilies": 40,
+  "languageFrames": 120,
+  "bindingsPerFrame": 10,
+  "uniqueQueries": 1090,
+  "counts": {
+    "partition": {
+      "holdout": 240,
+      "development": 720,
+      "validation": 240
+    },
+    "language": {
+      "English": 400,
+      "Hindi": 400,
+      "Hinglish": 400
+    }
+  },
+  "fixtureCount": 52,
+  "createdBeforeEngineExecution": true,
+  "provenance": "120 independently authored language frames x10 fixture bindings. Correlated synthetic combinations, not 1200 independent real-customer utterances. Partition assigned by whole semantic family before execution; oracle independent of search code."
+}

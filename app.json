@@ -12,7 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#fff3e2",
+        "backgroundColor": "#ad3308",
         "foregroundImage": "./assets/rotihai-adaptive.png"
       },
       "predictiveBackGestureEnabled": false,

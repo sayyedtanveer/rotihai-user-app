@@ -1,3 +1,4 @@
+import type {Customer, Session, customerApi} from "../../../core/api/customerApi";
 // Contact capture is deliberately separate from authenticated identity.
 export function normalizeProvisionalPhone(value:string){const digits=value.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');if(!/^[6-9]\d{9}$/.test(digits))throw new Error('Enter a valid 10-digit Indian mobile number.');return digits;}
 // Resolve contact at the protected-action boundary; navigation state can be empty after restore.
@@ -9,16 +10,30 @@ export function initialCustomerStep(hasSession:boolean,phone:string|null):'home'
 
 export function resumedNavigationState(destination?:{name:string;params?:Record<string,unknown>}){if(!destination)return undefined;const routes=destination.name==='Tabs'?[destination]:[{name:'Tabs'},destination];return {index:routes.length-1,routes};}
 
-// Minimal recognition never accepts identity, profile fields or tokens from lookup.
-export async function recognizeCustomer(value:string,lookup:(phone:string)=>Promise<{exists:boolean}>){const phone=normalizeProvisionalPhone(value);const result=await lookup(phone);if(typeof result?.exists!=='boolean')throw new Error('Customer lookup is unavailable. Please try again.');return {phone,exists:result.exists};}
+export async function verifyCustomerSession(
+  contact: { phone: string; code: string; challengeId: string; name?: string },
+  headers: Record<string, string>,
+  request: typeof customerApi,
+) {
+  const phone = normalizeProvisionalPhone(contact.phone);
+  const session = await request<Session>('/api/user/otp/verify', {...contact, phone}, undefined, 'POST', headers);
+  if (!session.accessToken || !session.user?.id || normalizeProvisionalPhone(session.user.phone) !== phone) {
+    throw new Error('The verification response did not match this mobile number.');
+  }
+  return session;
+}
 
-export async function databaseCustomerSession(phoneInput:string,name:string|undefined,request:<T>(path:string,body?:unknown,token?:string,method?:string,headers?:Record<string,string>)=>Promise<T>){
- const phone=normalizeProvisionalPhone(phoneInput);
- const session=await request<import('../../../core/api/customerApi').Session>('/api/user/login-or-create',{phone,...(name?.trim()?{name:name.trim()}:{})});
- if(!session.accessToken||!session.user?.id||normalizeProvisionalPhone(session.user.phone)!==phone)throw new Error('The server returned an unexpected customer account.');
- const profile=await request<import('../../../core/api/customerApi').Customer>('/api/user/profile',undefined,session.accessToken,'GET',{'X-RotiHai-Require-Fresh':'1'});
- if(profile.id!==session.user.id||normalizeProvisionalPhone(profile.phone)!==phone)throw new Error('The customer profile does not match this number.');
- return {...session,user:profile};
+export function unexpiredCachedSession(token: string, now = Date.now()) {
+  try {
+    const segment = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(segment.padEnd(Math.ceil(segment.length / 4) * 4, '=')));
+    return payload.phoneVerified === true && typeof payload.exp === 'number' && payload.exp * 1000 > now &&
+      (!payload.purpose || payload.purpose === 'customer-access');
+  } catch { return false; }
+}
+
+export function isVerifiedProfile(profile: Customer) {
+  return !!profile.id && profile.phoneVerified === true;
 }
 
 // Delivery selection precedes contact entry; restored accounts still need a valid delivery area.

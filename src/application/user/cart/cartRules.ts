@@ -17,13 +17,47 @@ export function groupCart(items: CartItem[]): CartGroup[] {
 export function discountedUnitPrice(price: number, discountAmount = 0): number {
   return money(Math.max(0, price - discountAmount));
 }
+export function activeProductOffer(offer: CartItem['offer'], now = Date.now()) {
+  return offer && offer.isActive !== false &&
+    (!offer.validFrom || Date.parse(offer.validFrom) <= now) &&
+    (!offer.validUntil || Date.parse(offer.validUntil) >= now) ? offer : null;
+}
+
+export function offerQuantityLabel(promotion: {
+  promotionalQuantity: number; regularQuantity: number;
+  promotionalUnitPricePaise: number; regularUnitPricePaise: number;
+} | undefined) {
+  if (!promotion?.promotionalQuantity) return undefined;
+  const discounted = promotion.promotionalQuantity + ' × ₹' + promotion.promotionalUnitPricePaise / 100;
+  return promotion.regularQuantity
+    ? discounted + ' + ' + promotion.regularQuantity + ' × ₹' + promotion.regularUnitPricePaise / 100
+    : discounted;
+}
+
+export function cartLinePrices(items: CartItem[]) {
+  const used = new Map<string, number>();
+  return items.map(item => {
+    const normal = discountedUnitPrice(item.price, item.offerPercentage || 0);
+    const offer = activeProductOffer(item.offer);
+    const key = groupKey(item) + ':' + item.id;
+    const prior = used.get(key) ?? 0;
+    const eligible = offer && offer.promotionalPrice < normal ? offer : null;
+    const promotionalQuantity = eligible ? Math.min(item.quantity, Math.max(0, eligible.maxDiscountedQuantity - prior)) : 0;
+    used.set(key, prior + promotionalQuantity);
+    const regularQuantity = item.quantity - promotionalQuantity;
+    const promotionalPrice = eligible?.promotionalPrice ?? 0;
+    return {
+      total: money(promotionalQuantity * promotionalPrice + regularQuantity * normal),
+      label: offerQuantityLabel({
+        promotionalQuantity, regularQuantity, promotionalUnitPricePaise: promotionalPrice * 100,
+        regularUnitPricePaise: normal * 100,
+      }),
+    };
+  });
+}
+
 export function lineTotal(item: CartItem): number {
-  const normal = discountedUnitPrice(item.price, item.offerPercentage || 0);
-  const offer = item.offer;
-  const active = offer && offer.isActive !== false && (!offer.validUntil || new Date(offer.validUntil).getTime() > Date.now());
-  if (!active) return money(normal * item.quantity);
-  const count = Math.min(item.quantity, Math.max(0, offer.maxDiscountedQuantity));
-  return money(count * Math.min(normal, offer.promotionalPrice) + (item.quantity - count) * normal);
+  return cartLinePrices([item])[0].total;
 }
 export function cartFulfillment(items:Pick<CartItem,'effectiveMode'>[]){
  const instant=items.some(item=>item.effectiveMode==='instant'),preorder=items.some(item=>item.effectiveMode==='preorder');
@@ -37,8 +71,10 @@ export function assertCanAdd(items: CartItem[], incoming: CartItem) {
     throw new Error('Instant and preorder-only items need separate checkouts. Remove the other items first.');
   }
   const quantity = (items.find(item => item.key === incoming.key)?.quantity || 0) + incoming.quantity;
-  const max = Math.min(incoming.stockQuantity, incoming.offer?.maxOrderQuantity ?? Infinity);
-  if (quantity > max) throw new Error('The requested quantity is not available.');
+  const previouslyOrdered = group.filter(item => item.id === incoming.id).reduce((sum, item) => sum + item.quantity, 0);
+  const maximum = activeProductOffer(incoming.offer)?.maxOrderQuantity ?? Infinity;
+  if (!incoming.madeToOrder && quantity > incoming.stockQuantity) throw new Error(`Only ${incoming.stockQuantity} available for this item.`);
+  if (previouslyOrdered + incoming.quantity > maximum) throw new Error(`This item has a limit of ${maximum} per order.`);
 }
 export function platformFee(subtotal: number, config: PaymentSettings): number {
   if (!config.platformFeeEnabled || subtotal >= Number(config.platformFeeWaiverThreshold || 200)) return 0;

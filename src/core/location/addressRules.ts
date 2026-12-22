@@ -16,7 +16,6 @@ export function assertAddressSaved(profile:Partial<User>,address:Address,owner:s
  if(address.locationConfirmed===true&&profile.locationConfirmed!==true)throw new Error('Your delivery pin confirmation was not saved. Please retry with the updated backend.');
 }
 
-export function needsMapSelection(precision:string,selected=false){return !selected&&!['rooftop','customer_selected'].includes(precision);}
 
 export function deliveryGpsPin(point:{latitude:number;longitude:number;pincode?:string;accuracyMeters?:number},pincode:string){
  if(!validPoint(point))throw new Error('GPS could not provide a valid location. Move the map pin manually.');

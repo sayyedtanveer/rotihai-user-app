@@ -1,0 +1,5438 @@
+{
+  "version": 2,
+  "source": "Hand-authored synthetic names; no production data",
+  "products": [
+    {
+      "id": "roti",
+      "name": "Roti",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "wheat-roti",
+      "name": "Wheat Roti",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "falooda",
+      "name": "Falooda",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 0,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "chicken",
+      "name": "Chicken",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "chicken-soup",
+      "name": "Chicken Soup",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "paneer-butter-masala",
+      "name": "Paneer Butter Masala",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "dal-tadka",
+      "name": "Dal Tadka",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "rajma-rice",
+      "name": "Rajma Rice",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "idli",
+      "name": "Idli",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "dosa",
+      "name": "Dosa",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": false,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "chicken-biryani",
+      "name": "Chicken Biryani",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "paneer-bhurji",
+      "name": "Paneer Bhurji",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "samosa",
+      "name": "Samosa",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "jowar-roti",
+      "name": "Jowar Roti",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "garlic-roti",
+      "name": "Garlic Roti",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    },
+    {
+      "id": "kheer",
+      "name": "Kheer",
+      "chefId": "chef",
+      "categoryId": "food",
+      "description": "Synthetic fixture",
+      "price": 100,
+      "stockQuantity": 3,
+      "isAvailable": true,
+      "isVeg": true,
+      "catalogMetadata": null
+    }
+  ],
+  "cases": [
+    {
+      "input": "roti",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "roti hai",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "roti hai kya",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe roti khane ko milega kya",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe roti khana hai",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "roti available hai",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या रोटी मिलेगा",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "रोटी है क्या",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me roti",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko roti chahiye",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "wheat roti",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "wheat roti hai",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "gehu ki roti hai kya",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe wheat roti khane ko milega kya",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe wheat roti khana hai",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "wheat roti available hai",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या गेहूं की रोटी मिलेगा",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "गेहूं की रोटी है क्या",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me wheat roti",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko wheat roti chahiye",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "falooda",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "falooda hai",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "falooda hai kya",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe falooda peene ko milega kya",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe falooda peena hai",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "falooda available hai",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या फालूदा मिलेगा",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "फालूदा है क्या",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me falooda",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko falooda chahiye",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "chicken",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "chicken hai",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "chicken hai kya",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe chicken khane ko milega kya",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe chicken khana hai",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "chicken available hai",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या चिकन मिलेगा",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "चिकन है क्या",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me chicken",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko chicken chahiye",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "chicken soup",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "chicken soup milega kya",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "chicken soup hai kya",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe chicken soup peene ko milega kya",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe chicken soup peena hai",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "chicken soup available hai",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या चिकन सूप मिलेगा",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "चिकन सूप है क्या",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me chicken soup",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko chicken soup chahiye",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "paneer butter masala",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "paneer butter masala hai",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "paneer butter masala hai kya",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe paneer butter masala khane ko milega kya",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe paneer butter masala khana hai",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "paneer butter masala available hai",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या पनीर बटर मसाला मिलेगा",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "पनीर बटर मसाला है क्या",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me paneer butter masala",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko paneer butter masala chahiye",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "dal tadka",
+      "expectedDishIntent": "dal tadka",
+      "expectedNormalizedTokens": [
+        "dal",
+        "tadka"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dal-tadka"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "dal tadka hai",
+      "expectedDishIntent": "dal tadka",
+      "expectedNormalizedTokens": [
+        "dal",
+        "tadka"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dal-tadka"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "dal tadka hai kya",
+      "expectedDishIntent": "dal tadka",
+      "expectedNormalizedTokens": [
+        "dal",
+        "tadka"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dal-tadka"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe dal tadka khane ko milega kya",
+      "expectedDishIntent": "dal tadka",
+      "expectedNormalizedTokens": [
+        "dal",
+        "tadka"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dal-tadka"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe dal tadka khana hai",
+      "expectedDishIntent": "dal tadka",
+      "expectedNormalizedTokens": [
+        "dal",
+        "tadka"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dal-tadka"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "dal tadka available hai",
+      "expectedDishIntent": "dal tadka",
+      "expectedNormalizedTokens": [
+        "dal",
+        "tadka"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dal-tadka"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या दाल तड़का मिलेगा",
+      "expectedDishIntent": "dal tadka",
+      "expectedNormalizedTokens": [
+        "dal",
+        "tadka"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dal-tadka"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "दाल तड़का है क्या",
+      "expectedDishIntent": "dal tadka",
+      "expectedNormalizedTokens": [
+        "dal",
+        "tadka"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dal-tadka"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me dal tadka",
+      "expectedDishIntent": "dal tadka",
+      "expectedNormalizedTokens": [
+        "dal",
+        "tadka"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dal-tadka"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko dal tadka chahiye",
+      "expectedDishIntent": "dal tadka",
+      "expectedNormalizedTokens": [
+        "dal",
+        "tadka"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dal-tadka"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "rajma rice",
+      "expectedDishIntent": "rajma rice",
+      "expectedNormalizedTokens": [
+        "rajma",
+        "rice"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "rajma-rice"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "rajma rice hai",
+      "expectedDishIntent": "rajma rice",
+      "expectedNormalizedTokens": [
+        "rajma",
+        "rice"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "rajma-rice"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "rajma rice hai kya",
+      "expectedDishIntent": "rajma rice",
+      "expectedNormalizedTokens": [
+        "rajma",
+        "rice"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "rajma-rice"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe rajma rice khane ko milega kya",
+      "expectedDishIntent": "rajma rice",
+      "expectedNormalizedTokens": [
+        "rajma",
+        "rice"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "rajma-rice"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe rajma rice khana hai",
+      "expectedDishIntent": "rajma rice",
+      "expectedNormalizedTokens": [
+        "rajma",
+        "rice"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "rajma-rice"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "rajma rice available hai",
+      "expectedDishIntent": "rajma rice",
+      "expectedNormalizedTokens": [
+        "rajma",
+        "rice"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "rajma-rice"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या राजमा चावल मिलेगा",
+      "expectedDishIntent": "rajma rice",
+      "expectedNormalizedTokens": [
+        "rajma",
+        "rice"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "rajma-rice"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "राजमा चावल है क्या",
+      "expectedDishIntent": "rajma rice",
+      "expectedNormalizedTokens": [
+        "rajma",
+        "rice"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "rajma-rice"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me rajma rice",
+      "expectedDishIntent": "rajma rice",
+      "expectedNormalizedTokens": [
+        "rajma",
+        "rice"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "rajma-rice"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko rajma rice chahiye",
+      "expectedDishIntent": "rajma rice",
+      "expectedNormalizedTokens": [
+        "rajma",
+        "rice"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "rajma-rice"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "idli",
+      "expectedDishIntent": "idli",
+      "expectedNormalizedTokens": [
+        "idli"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "idli"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "idli hai",
+      "expectedDishIntent": "idli",
+      "expectedNormalizedTokens": [
+        "idli"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "idli"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "idli hai kya",
+      "expectedDishIntent": "idli",
+      "expectedNormalizedTokens": [
+        "idli"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "idli"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe idli khane ko milega kya",
+      "expectedDishIntent": "idli",
+      "expectedNormalizedTokens": [
+        "idli"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "idli"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe idli khana hai",
+      "expectedDishIntent": "idli",
+      "expectedNormalizedTokens": [
+        "idli"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "idli"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "idli available hai",
+      "expectedDishIntent": "idli",
+      "expectedNormalizedTokens": [
+        "idli"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "idli"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या इडली मिलेगा",
+      "expectedDishIntent": "idli",
+      "expectedNormalizedTokens": [
+        "idli"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "idli"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "इडली है क्या",
+      "expectedDishIntent": "idli",
+      "expectedNormalizedTokens": [
+        "idli"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "idli"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me idli",
+      "expectedDishIntent": "idli",
+      "expectedNormalizedTokens": [
+        "idli"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "idli"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko idli chahiye",
+      "expectedDishIntent": "idli",
+      "expectedNormalizedTokens": [
+        "idli"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "idli"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "dosa",
+      "expectedDishIntent": "dosa",
+      "expectedNormalizedTokens": [
+        "dosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "dosa hai",
+      "expectedDishIntent": "dosa",
+      "expectedNormalizedTokens": [
+        "dosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "dosa hai kya",
+      "expectedDishIntent": "dosa",
+      "expectedNormalizedTokens": [
+        "dosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe dosa khane ko milega kya",
+      "expectedDishIntent": "dosa",
+      "expectedNormalizedTokens": [
+        "dosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe dosa khana hai",
+      "expectedDishIntent": "dosa",
+      "expectedNormalizedTokens": [
+        "dosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "dosa available hai",
+      "expectedDishIntent": "dosa",
+      "expectedNormalizedTokens": [
+        "dosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या डोसा मिलेगा",
+      "expectedDishIntent": "dosa",
+      "expectedNormalizedTokens": [
+        "dosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "डोसा है क्या",
+      "expectedDishIntent": "dosa",
+      "expectedNormalizedTokens": [
+        "dosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me dosa",
+      "expectedDishIntent": "dosa",
+      "expectedNormalizedTokens": [
+        "dosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko dosa chahiye",
+      "expectedDishIntent": "dosa",
+      "expectedNormalizedTokens": [
+        "dosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "chicken biryani",
+      "expectedDishIntent": "biryani chicken",
+      "expectedNormalizedTokens": [
+        "biryani",
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "chicken biryani hai",
+      "expectedDishIntent": "biryani chicken",
+      "expectedNormalizedTokens": [
+        "biryani",
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "chicken biryani hai kya",
+      "expectedDishIntent": "biryani chicken",
+      "expectedNormalizedTokens": [
+        "biryani",
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe chicken biryani khane ko milega kya",
+      "expectedDishIntent": "biryani chicken",
+      "expectedNormalizedTokens": [
+        "biryani",
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe chicken biryani khana hai",
+      "expectedDishIntent": "biryani chicken",
+      "expectedNormalizedTokens": [
+        "biryani",
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "chicken biryani available hai",
+      "expectedDishIntent": "biryani chicken",
+      "expectedNormalizedTokens": [
+        "biryani",
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या चिकन बिरयानी मिलेगा",
+      "expectedDishIntent": "biryani chicken",
+      "expectedNormalizedTokens": [
+        "biryani",
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "चिकन बिरयानी है क्या",
+      "expectedDishIntent": "biryani chicken",
+      "expectedNormalizedTokens": [
+        "biryani",
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me chicken biryani",
+      "expectedDishIntent": "biryani chicken",
+      "expectedNormalizedTokens": [
+        "biryani",
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko chicken biryani chahiye",
+      "expectedDishIntent": "biryani chicken",
+      "expectedNormalizedTokens": [
+        "biryani",
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "paneer bhurji",
+      "expectedDishIntent": "bhurji paneer",
+      "expectedNormalizedTokens": [
+        "bhurji",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-bhurji"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "paneer bhurji hai",
+      "expectedDishIntent": "bhurji paneer",
+      "expectedNormalizedTokens": [
+        "bhurji",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-bhurji"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "paneer bhurji hai kya",
+      "expectedDishIntent": "bhurji paneer",
+      "expectedNormalizedTokens": [
+        "bhurji",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-bhurji"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe paneer bhurji khane ko milega kya",
+      "expectedDishIntent": "bhurji paneer",
+      "expectedNormalizedTokens": [
+        "bhurji",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-bhurji"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe paneer bhurji khana hai",
+      "expectedDishIntent": "bhurji paneer",
+      "expectedNormalizedTokens": [
+        "bhurji",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-bhurji"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "paneer bhurji available hai",
+      "expectedDishIntent": "bhurji paneer",
+      "expectedNormalizedTokens": [
+        "bhurji",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-bhurji"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या पनीर भुर्जी मिलेगा",
+      "expectedDishIntent": "bhurji paneer",
+      "expectedNormalizedTokens": [
+        "bhurji",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-bhurji"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "पनीर भुर्जी है क्या",
+      "expectedDishIntent": "bhurji paneer",
+      "expectedNormalizedTokens": [
+        "bhurji",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-bhurji"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me paneer bhurji",
+      "expectedDishIntent": "bhurji paneer",
+      "expectedNormalizedTokens": [
+        "bhurji",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-bhurji"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko paneer bhurji chahiye",
+      "expectedDishIntent": "bhurji paneer",
+      "expectedNormalizedTokens": [
+        "bhurji",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-bhurji"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "samosa",
+      "expectedDishIntent": "samosa",
+      "expectedNormalizedTokens": [
+        "samosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "samosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "samosa hai",
+      "expectedDishIntent": "samosa",
+      "expectedNormalizedTokens": [
+        "samosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "samosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "samosa hai kya",
+      "expectedDishIntent": "samosa",
+      "expectedNormalizedTokens": [
+        "samosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "samosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe samosa khane ko milega kya",
+      "expectedDishIntent": "samosa",
+      "expectedNormalizedTokens": [
+        "samosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "samosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe samosa khana hai",
+      "expectedDishIntent": "samosa",
+      "expectedNormalizedTokens": [
+        "samosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "samosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "samosa available hai",
+      "expectedDishIntent": "samosa",
+      "expectedNormalizedTokens": [
+        "samosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "samosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या समोसा मिलेगा",
+      "expectedDishIntent": "samosa",
+      "expectedNormalizedTokens": [
+        "samosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "samosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "समोसा है क्या",
+      "expectedDishIntent": "samosa",
+      "expectedNormalizedTokens": [
+        "samosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "samosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me samosa",
+      "expectedDishIntent": "samosa",
+      "expectedNormalizedTokens": [
+        "samosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "samosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko samosa chahiye",
+      "expectedDishIntent": "samosa",
+      "expectedNormalizedTokens": [
+        "samosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "samosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "jowar roti",
+      "expectedDishIntent": "jowar roti",
+      "expectedNormalizedTokens": [
+        "jowar",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "jowar-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "jowar roti hai",
+      "expectedDishIntent": "jowar roti",
+      "expectedNormalizedTokens": [
+        "jowar",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "jowar-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "jowar roti hai kya",
+      "expectedDishIntent": "jowar roti",
+      "expectedNormalizedTokens": [
+        "jowar",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "jowar-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai mujhe jowar roti khane ko milega kya",
+      "expectedDishIntent": "jowar roti",
+      "expectedNormalizedTokens": [
+        "jowar",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "jowar-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "mujhe jowar roti khana hai",
+      "expectedDishIntent": "jowar roti",
+      "expectedNormalizedTokens": [
+        "jowar",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "jowar-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "jowar roti available hai",
+      "expectedDishIntent": "jowar roti",
+      "expectedNormalizedTokens": [
+        "jowar",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "jowar-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "क्या ज्वार रोटी मिलेगा",
+      "expectedDishIntent": "jowar roti",
+      "expectedNormalizedTokens": [
+        "jowar",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "jowar-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "ज्वार रोटी है क्या",
+      "expectedDishIntent": "jowar roti",
+      "expectedNormalizedTokens": [
+        "jowar",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "jowar-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me jowar roti",
+      "expectedDishIntent": "jowar roti",
+      "expectedNormalizedTokens": [
+        "jowar",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "jowar-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko jowar roti chahiye",
+      "expectedDishIntent": "jowar roti",
+      "expectedNormalizedTokens": [
+        "jowar",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "jowar-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "bhai chiken soup milega kya",
+      "expectedDishIntent": "chiken soup",
+      "expectedNormalizedTokens": [
+        "chiken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "typo",
+        "Mumbai"
+      ]
+    },
+    {
+      "input": "faluda hai kya",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "spelling"
+      ]
+    },
+    {
+      "input": "chicken soop please",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "alias"
+      ]
+    },
+    {
+      "input": "yaar please mujhe chicken soup peene ko chahiye aaj can you show me your menu",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "long",
+        "Mumbai"
+      ]
+    },
+    {
+      "input": "wheat roti without garlic",
+      "expectedDishIntent": "garlic roti wheat without",
+      "expectedNormalizedTokens": [
+        "garlic",
+        "roti",
+        "wheat",
+        "without"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "exclusion",
+            "value": "ingredient or preparation exclusion"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "input": "roti nahi",
+      "expectedDishIntent": "nahi roti",
+      "expectedNormalizedTokens": [
+        "nahi",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "exclusion",
+            "value": "ingredient or preparation exclusion"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "negative"
+      ]
+    },
+    {
+      "input": "दूध बिना फालूदा",
+      "expectedDishIntent": "falooda milk बिना",
+      "expectedNormalizedTokens": [
+        "falooda",
+        "milk",
+        "बिना"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "exclusion",
+            "value": "ingredient or preparation exclusion"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "negative",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "diabetic chicken soup",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "medical suitability"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "medical"
+      ]
+    },
+    {
+      "input": "nut allergy falooda",
+      "expectedDishIntent": "falooda nut",
+      "expectedNormalizedTokens": [
+        "falooda",
+        "nut"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "unsupported dietary restriction"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "allergy"
+      ]
+    },
+    {
+      "input": "roti and falooda",
+      "expectedDishIntent": "falooda roti",
+      "expectedNormalizedTokens": [
+        "falooda",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "clarify",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "clarify"
+      },
+      "tags": [
+        "multiple"
+      ]
+    },
+    {
+      "input": "कुछ चाहिए",
+      "expectedDishIntent": "",
+      "expectedNormalizedTokens": [],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "clarify",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "clarify"
+      },
+      "tags": [
+        "ambiguous"
+      ]
+    },
+    {
+      "input": "roti under 150",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": 150,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "budget"
+      ]
+    },
+    {
+      "input": "चिकन सूप १५० रुपये तक चाहिए",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": 150,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "Hindi",
+        "budget"
+      ]
+    },
+    {
+      "input": "paneer butter masala with garlic",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "ingredient",
+            "value": "garlic"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "ingredient"
+      ]
+    },
+    {
+      "input": "only vegan wheat roti please",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "vegan"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "dietary"
+      ]
+    },
+    {
+      "input": "dragonfruit sorbet",
+      "expectedDishIntent": "dragonfruit sorbet",
+      "expectedNormalizedTokens": [
+        "dragonfruit",
+        "sorbet"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "absent"
+      ]
+    },
+    {
+      "input": "क्या खीर मिलेगा",
+      "expectedDishIntent": "kheer",
+      "expectedNormalizedTokens": [
+        "kheer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "kheer"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "खीर है क्या",
+      "expectedDishIntent": "kheer",
+      "expectedNormalizedTokens": [
+        "kheer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "kheer"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hindi"
+      ]
+    },
+    {
+      "input": "can you please show me kheer",
+      "expectedDishIntent": "kheer",
+      "expectedNormalizedTokens": [
+        "kheer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "kheer"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "English"
+      ]
+    },
+    {
+      "input": "yaar mereko kheer chahiye",
+      "expectedDishIntent": "kheer",
+      "expectedNormalizedTokens": [
+        "kheer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "kheer"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "ordinary",
+        "Hinglish"
+      ]
+    },
+    {
+      "input": "veg roti",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": "veg",
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "non veg roti",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": "nonveg",
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "roti under 90",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": 90,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "vegan roti",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "vegan"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "mild roti",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "spice",
+            "value": "mild"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "gluten free roti",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "unsupported dietary restriction"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "roti with onion",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "ingredient",
+            "value": "onion"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "roti or paneer",
+      "expectedDishIntent": "paneer roti",
+      "expectedNormalizedTokens": [
+        "paneer",
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "clarify",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "clarify"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "veg wheat roti",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": "veg",
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "non veg wheat roti",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": "nonveg",
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "wheat roti under 90",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": 90,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "vegan wheat roti",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "vegan"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "mild wheat roti",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "spice",
+            "value": "mild"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "gluten free wheat roti",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "unsupported dietary restriction"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "wheat roti with onion",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "ingredient",
+            "value": "onion"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "wheat roti or paneer",
+      "expectedDishIntent": "paneer roti wheat",
+      "expectedNormalizedTokens": [
+        "paneer",
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "clarify",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "clarify"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "veg falooda",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": "veg",
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "non veg falooda",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": "nonveg",
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "falooda under 90",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": 90,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "vegan falooda",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "vegan"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "mild falooda",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "spice",
+            "value": "mild"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "gluten free falooda",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "unsupported dietary restriction"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "falooda with onion",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "ingredient",
+            "value": "onion"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "falooda or paneer",
+      "expectedDishIntent": "falooda paneer",
+      "expectedNormalizedTokens": [
+        "falooda",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "clarify",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "clarify"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "veg chicken",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": "veg",
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "non veg chicken",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": "nonveg",
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "chicken under 90",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": 90,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "vegan chicken",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "vegan"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "mild chicken",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "spice",
+            "value": "mild"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "gluten free chicken",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "unsupported dietary restriction"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "chicken with onion",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "ingredient",
+            "value": "onion"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "chicken or paneer",
+      "expectedDishIntent": "chicken paneer",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "clarify",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "clarify"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "veg chicken soup",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": "veg",
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "non veg chicken soup",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": "nonveg",
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "chicken soup under 90",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": 90,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "vegan chicken soup",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "vegan"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "mild chicken soup",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "spice",
+            "value": "mild"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "gluten free chicken soup",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "unsupported dietary restriction"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "chicken soup with onion",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "ingredient",
+            "value": "onion"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    },
+    {
+      "input": "chicken soup or paneer",
+      "expectedDishIntent": "chicken paneer soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "paneer",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "clarify",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "clarify"
+      },
+      "tags": [
+        "explicit-constraint"
+      ]
+    }
+  ],
+  "unseen": [
+    {
+      "input": "hello bhaiya can you tell me kya roti mil sakta hai please",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "roti",
+          "wheat-roti",
+          "jowar-roti",
+          "garlic-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "unseen-combination"
+      ]
+    },
+    {
+      "input": "hello bhaiya can you tell me kya wheat roti mil sakta hai please",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "unseen-combination"
+      ]
+    },
+    {
+      "input": "hello bhaiya can you tell me kya falooda mil sakta hai please",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "unseen-combination"
+      ]
+    },
+    {
+      "input": "hello bhaiya can you tell me kya chicken mil sakta hai please",
+      "expectedDishIntent": "chicken",
+      "expectedNormalizedTokens": [
+        "chicken"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken",
+          "chicken-soup",
+          "chicken-biryani"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "unseen-combination"
+      ]
+    },
+    {
+      "input": "hello bhaiya can you tell me kya chicken soup mil sakta hai please",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "unseen-combination"
+      ]
+    },
+    {
+      "input": "hello bhaiya can you tell me kya paneer butter masala mil sakta hai please",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "unseen-combination"
+      ]
+    },
+    {
+      "input": "hello bhaiya can you tell me kya dal tadka mil sakta hai please",
+      "expectedDishIntent": "dal tadka",
+      "expectedNormalizedTokens": [
+        "dal",
+        "tadka"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dal-tadka"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "unseen-combination"
+      ]
+    },
+    {
+      "input": "hello bhaiya can you tell me kya rajma rice mil sakta hai please",
+      "expectedDishIntent": "rajma rice",
+      "expectedNormalizedTokens": [
+        "rajma",
+        "rice"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "rajma-rice"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "unseen-combination"
+      ]
+    },
+    {
+      "input": "hello bhaiya can you tell me kya idli mil sakta hai please",
+      "expectedDishIntent": "idli",
+      "expectedNormalizedTokens": [
+        "idli"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "idli"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "unseen-combination"
+      ]
+    },
+    {
+      "input": "hello bhaiya can you tell me kya dosa mil sakta hai please",
+      "expectedDishIntent": "dosa",
+      "expectedNormalizedTokens": [
+        "dosa"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "dosa"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "unseen-combination"
+      ]
+    },
+    {
+      "input": "chiken soup milega",
+      "expectedDishIntent": "chiken soup",
+      "expectedNormalizedTokens": [
+        "chiken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "typo"
+      ]
+    },
+    {
+      "input": "faluda chahiye",
+      "expectedDishIntent": "falooda",
+      "expectedNormalizedTokens": [
+        "falooda"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "falooda"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "alias"
+      ]
+    },
+    {
+      "input": "roti without onion",
+      "expectedDishIntent": "onion roti without",
+      "expectedNormalizedTokens": [
+        "onion",
+        "roti",
+        "without"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "exclusion",
+            "value": "ingredient or preparation exclusion"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "negation"
+      ]
+    },
+    {
+      "input": "roti aur chicken soup",
+      "expectedDishIntent": "chicken roti soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "roti",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "clarify",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "clarify"
+      },
+      "tags": [
+        "multiple"
+      ]
+    },
+    {
+      "input": "something please",
+      "expectedDishIntent": "",
+      "expectedNormalizedTokens": [],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "clarify",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "clarify"
+      },
+      "tags": [
+        "ambiguous"
+      ]
+    },
+    {
+      "input": "unicorn stew",
+      "expectedDishIntent": "stew unicorn",
+      "expectedNormalizedTokens": [
+        "stew",
+        "unicorn"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "no-match"
+      },
+      "tags": [
+        "absent"
+      ]
+    },
+    {
+      "input": "diabetic roti",
+      "expectedDishIntent": "roti",
+      "expectedNormalizedTokens": [
+        "roti"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": [
+          {
+            "kind": "dietary",
+            "value": "medical suitability"
+          }
+        ]
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [],
+        "status": "unverified"
+      },
+      "tags": [
+        "medical"
+      ]
+    },
+    {
+      "input": "paneer butter masala under 100",
+      "expectedDishIntent": "butter masala paneer",
+      "expectedNormalizedTokens": [
+        "butter",
+        "masala",
+        "paneer"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": 100,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "paneer-butter-masala"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "budget"
+      ]
+    },
+    {
+      "input": "mujhe chicken soup chahiye please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please please ",
+      "expectedDishIntent": "chicken soup",
+      "expectedNormalizedTokens": [
+        "chicken",
+        "soup"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "chicken-soup"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "long"
+      ]
+    },
+    {
+      "input": "wheat roti",
+      "expectedDishIntent": "roti wheat",
+      "expectedNormalizedTokens": [
+        "roti",
+        "wheat"
+      ],
+      "expectedMandatoryConstraints": {
+        "diet": null,
+        "budgetMax": null,
+        "requirements": []
+      },
+      "expectedParserBehavior": "search",
+      "expectedCatalogMatchingBehavior": {
+        "ids": [
+          "wheat-roti"
+        ],
+        "status": "matches"
+      },
+      "tags": [
+        "identity"
+      ]
+    }
+  ]
+}

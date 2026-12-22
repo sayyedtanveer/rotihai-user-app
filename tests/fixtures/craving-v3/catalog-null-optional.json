@@ -1,0 +1,1187 @@
+{
+  "version": 3,
+  "seed": 2026112803,
+  "source": "Exactly30 fictional QA dishes. Public metadata-shaped fixtures; no credentials, personal data, database or network. Ingredient/allergen/texture sidecars are NOT compliance evidence.",
+  "products": [
+    {
+      "id": "QA_CRAVING_P_PLAIN_ROTI",
+      "name": "Plain Roti",
+      "chefId": "QA_CRAVING_CHEF_HOME",
+      "categoryId": "QA_CRAVING_CAT_BREADS",
+      "price": 12,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_OIL_ROTI",
+      "name": "Oil Roti",
+      "chefId": "QA_CRAVING_CHEF_HOME",
+      "categoryId": "QA_CRAVING_CAT_BREADS",
+      "price": 15,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_TANDOORI_ROTI",
+      "name": "Tandoori Roti",
+      "chefId": "QA_CRAVING_CHEF_HOME",
+      "categoryId": "QA_CRAVING_CAT_BREADS",
+      "price": 25,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_PARATHA",
+      "name": "Paratha",
+      "chefId": "QA_CRAVING_CHEF_HOME",
+      "categoryId": "QA_CRAVING_CAT_BREADS",
+      "price": 45,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_PANEER_BUTTER_MASALA",
+      "name": "Paneer Butter Masala",
+      "chefId": "QA_CRAVING_CHEF_HOME",
+      "categoryId": "QA_CRAVING_CAT_NORTH",
+      "price": 180,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_DAL_TADKA",
+      "name": "Dal Tadka",
+      "chefId": "QA_CRAVING_CHEF_HOME",
+      "categoryId": "QA_CRAVING_CAT_NORTH",
+      "price": 90,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_RAJMA_CHAWAL",
+      "name": "Rajma Chawal",
+      "chefId": "QA_CRAVING_CHEF_HOME",
+      "categoryId": "QA_CRAVING_CAT_NORTH",
+      "price": 110,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_CHOLE_BHATURE",
+      "name": "Chole Bhature",
+      "chefId": "QA_CRAVING_CHEF_HOME",
+      "categoryId": "QA_CRAVING_CAT_NORTH",
+      "price": 125,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_CHICKEN_BIRYANI",
+      "name": "Chicken Biryani",
+      "chefId": "QA_CRAVING_CHEF_HOME",
+      "categoryId": "QA_CRAVING_CAT_MUGHLAI",
+      "price": 140,
+      "isVeg": false,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": true,
+      "variants": [
+        {
+          "id": "QA_CRAVING_P_CHICKEN_BIRYANI_HALF",
+          "productId": "QA_CRAVING_P_CHICKEN_BIRYANI",
+          "name": "Half",
+          "displayName": "Half portion",
+          "price": 140,
+          "isActive": true,
+          "isAvailable": true,
+          "stockQuantity": 8
+        },
+        {
+          "id": "QA_CRAVING_P_CHICKEN_BIRYANI_FULL",
+          "productId": "QA_CRAVING_P_CHICKEN_BIRYANI",
+          "name": "Full",
+          "displayName": "Full portion",
+          "price": 238,
+          "isActive": true,
+          "isAvailable": true,
+          "stockQuantity": 6
+        }
+      ],
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_CHICKEN_CURRY",
+      "name": "Chicken Curry",
+      "chefId": "QA_CRAVING_CHEF_HOME",
+      "categoryId": "QA_CRAVING_CAT_MUGHLAI",
+      "price": 190,
+      "isVeg": false,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_BUTTER_CHICKEN",
+      "name": "Butter Chicken",
+      "chefId": "QA_CRAVING_CHEF_HOME",
+      "categoryId": "QA_CRAVING_CAT_MUGHLAI",
+      "price": 230,
+      "isVeg": false,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_VEG_FRIED_RICE",
+      "name": "Veg Fried Rice",
+      "chefId": "QA_CRAVING_CHEF_CHINESE",
+      "categoryId": "QA_CRAVING_CAT_CHINESE",
+      "price": 95,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": true,
+      "variants": [
+        {
+          "id": "QA_CRAVING_P_VEG_FRIED_RICE_HALF",
+          "productId": "QA_CRAVING_P_VEG_FRIED_RICE",
+          "name": "Half",
+          "displayName": "Half portion",
+          "price": 95,
+          "isActive": true,
+          "isAvailable": true,
+          "stockQuantity": 8
+        },
+        {
+          "id": "QA_CRAVING_P_VEG_FRIED_RICE_FULL",
+          "productId": "QA_CRAVING_P_VEG_FRIED_RICE",
+          "name": "Full",
+          "displayName": "Full portion",
+          "price": 161.5,
+          "isActive": true,
+          "isAvailable": true,
+          "stockQuantity": 6
+        }
+      ],
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_CHICKEN_FRIED_RICE",
+      "name": "Chicken Fried Rice",
+      "chefId": "QA_CRAVING_CHEF_CHINESE",
+      "categoryId": "QA_CRAVING_CAT_CHINESE",
+      "price": 140,
+      "isVeg": false,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_VEG_HAKKA_NOODLES",
+      "name": "Veg Hakka Noodles",
+      "chefId": "QA_CRAVING_CHEF_CHINESE",
+      "categoryId": "QA_CRAVING_CAT_CHINESE",
+      "price": 115,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_CHICKEN_MANCHURIAN",
+      "name": "Chicken Manchurian",
+      "chefId": "QA_CRAVING_CHEF_CHINESE",
+      "categoryId": "QA_CRAVING_CAT_CHINESE",
+      "price": 175,
+      "isVeg": false,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_CHILLI_PANEER",
+      "name": "Chilli Paneer",
+      "chefId": "QA_CRAVING_CHEF_CHINESE",
+      "categoryId": "QA_CRAVING_CAT_CHINESE",
+      "price": 165,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_MASALA_DOSA",
+      "name": "Masala Dosa",
+      "chefId": "QA_CRAVING_CHEF_SOUTH",
+      "categoryId": "QA_CRAVING_CAT_SOUTH",
+      "price": 85,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_IDLI_SAMBAR",
+      "name": "Idli Sambar",
+      "chefId": "QA_CRAVING_CHEF_SOUTH",
+      "categoryId": "QA_CRAVING_CAT_SOUTH",
+      "price": 65,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_MEDU_VADA",
+      "name": "Medu Vada",
+      "chefId": "QA_CRAVING_CHEF_OUTSIDE",
+      "categoryId": "QA_CRAVING_CAT_SOUTH",
+      "price": 70,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_VADA_PAV",
+      "name": "Vada Pav",
+      "chefId": "QA_CRAVING_CHEF_STREET",
+      "categoryId": "QA_CRAVING_CAT_STREET",
+      "price": 30,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 0,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_PAV_BHAJI",
+      "name": "Pav Bhaji",
+      "chefId": "QA_CRAVING_CHEF_STREET",
+      "categoryId": "QA_CRAVING_CAT_STREET",
+      "price": 95,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_SAMOSA",
+      "name": "Samosa",
+      "chefId": "QA_CRAVING_CHEF_STREET",
+      "categoryId": "QA_CRAVING_CAT_STREET",
+      "price": 25,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_BHEL_PURI",
+      "name": "Bhel Puri",
+      "chefId": "QA_CRAVING_CHEF_STREET",
+      "categoryId": "QA_CRAVING_CAT_STREET",
+      "price": 55,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_VEG_SANDWICH",
+      "name": "Veg Sandwich",
+      "chefId": "QA_CRAVING_CHEF_STREET",
+      "categoryId": "QA_CRAVING_CAT_SNACKS",
+      "price": 70,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_CHICKEN_SANDWICH",
+      "name": "Chicken Sandwich",
+      "chefId": "QA_CRAVING_CHEF_CLOSED",
+      "categoryId": "QA_CRAVING_CAT_SNACKS",
+      "price": 120,
+      "isVeg": false,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_GULAB_JAMUN",
+      "name": "Gulab Jamun",
+      "chefId": "QA_CRAVING_CHEF_SWEET",
+      "categoryId": "QA_CRAVING_CAT_DESSERTS",
+      "price": 60,
+      "isVeg": true,
+      "isAvailable": false,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_JALEBI",
+      "name": "Jalebi",
+      "chefId": "QA_CRAVING_CHEF_SWEET",
+      "categoryId": "QA_CRAVING_CAT_DESSERTS",
+      "price": 50,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_KHEER",
+      "name": "Kheer",
+      "chefId": "QA_CRAVING_CHEF_SWEET",
+      "categoryId": "QA_CRAVING_CAT_DESSERTS",
+      "price": 75,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_RASMALAI",
+      "name": "Rasmalai",
+      "chefId": "QA_CRAVING_CHEF_SWEET",
+      "categoryId": "QA_CRAVING_CAT_DESSERTS",
+      "price": 100,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    },
+    {
+      "id": "QA_CRAVING_P_GAJAR_HALWA",
+      "name": "Gajar Halwa",
+      "chefId": "QA_CRAVING_CHEF_SWEET",
+      "categoryId": "QA_CRAVING_CAT_DESSERTS",
+      "price": 90,
+      "isVeg": true,
+      "isAvailable": true,
+      "stockQuantity": 12,
+      "hasVariants": false,
+      "catalogMetadata": null
+    }
+  ],
+  "chefs": [
+    {
+      "id": "QA_CRAVING_CHEF_HOME",
+      "name": "QA_CRAVING Hearth Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": true,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    },
+    {
+      "id": "QA_CRAVING_CHEF_CHINESE",
+      "name": "QA_CRAVING Wok Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": true,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    },
+    {
+      "id": "QA_CRAVING_CHEF_SOUTH",
+      "name": "QA_CRAVING Southern Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": true,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    },
+    {
+      "id": "QA_CRAVING_CHEF_STREET",
+      "name": "QA_CRAVING Street Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": true,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    },
+    {
+      "id": "QA_CRAVING_CHEF_SWEET",
+      "name": "QA_CRAVING Sweet Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": true,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    },
+    {
+      "id": "QA_CRAVING_CHEF_CLOSED",
+      "name": "QA_CRAVING Evening Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": false,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    },
+    {
+      "id": "QA_CRAVING_CHEF_OUTSIDE",
+      "name": "QA_CRAVING Distant Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": true,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 50,
+      "servicePincodes": [
+        "999999"
+      ]
+    }
+  ],
+  "eligibleChefs": [
+    {
+      "id": "QA_CRAVING_CHEF_HOME",
+      "name": "QA_CRAVING Hearth Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": true,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    },
+    {
+      "id": "QA_CRAVING_CHEF_CHINESE",
+      "name": "QA_CRAVING Wok Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": true,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    },
+    {
+      "id": "QA_CRAVING_CHEF_SOUTH",
+      "name": "QA_CRAVING Southern Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": true,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    },
+    {
+      "id": "QA_CRAVING_CHEF_STREET",
+      "name": "QA_CRAVING Street Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": true,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    },
+    {
+      "id": "QA_CRAVING_CHEF_SWEET",
+      "name": "QA_CRAVING Sweet Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": true,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    },
+    {
+      "id": "QA_CRAVING_CHEF_CLOSED",
+      "name": "QA_CRAVING Evening Kitchen",
+      "chefType": "hotel",
+      "isActive": true,
+      "isCurrentlyOpen": false,
+      "fulfillmentMode": "instant",
+      "distanceFromUser": 1,
+      "servicePincodes": [
+        "400070"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": "QA_CRAVING_CAT_BREADS",
+      "name": "Rotis and Breads"
+    },
+    {
+      "id": "QA_CRAVING_CAT_NORTH",
+      "name": "North Indian Meals"
+    },
+    {
+      "id": "QA_CRAVING_CAT_MUGHLAI",
+      "name": "Mughlai"
+    },
+    {
+      "id": "QA_CRAVING_CAT_CHINESE",
+      "name": "Chinese"
+    },
+    {
+      "id": "QA_CRAVING_CAT_SOUTH",
+      "name": "South Indian"
+    },
+    {
+      "id": "QA_CRAVING_CAT_STREET",
+      "name": "Street Snacks"
+    },
+    {
+      "id": "QA_CRAVING_CAT_SNACKS",
+      "name": "Sandwiches"
+    },
+    {
+      "id": "QA_CRAVING_CAT_DESSERTS",
+      "name": "Desserts"
+    }
+  ],
+  "facts": {
+    "QA_CRAVING_P_PLAIN_ROTI": {
+      "recipe": "PLAIN_ROTI",
+      "categoryId": "QA_CRAVING_CAT_BREADS",
+      "family": "roti",
+      "cuisine": "North Indian",
+      "taste": "savoury",
+      "spice": "none",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "wheat"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_OIL_ROTI": {
+      "recipe": "OIL_ROTI",
+      "categoryId": "QA_CRAVING_CAT_BREADS",
+      "family": "roti",
+      "cuisine": "North Indian",
+      "taste": "savoury",
+      "spice": "none",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "wheat",
+        "oil"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_TANDOORI_ROTI": {
+      "recipe": "TANDOORI_ROTI",
+      "categoryId": "QA_CRAVING_CAT_BREADS",
+      "family": "roti",
+      "cuisine": "North Indian",
+      "taste": "savoury",
+      "spice": "none",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "wheat"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_PARATHA": {
+      "recipe": "PARATHA",
+      "categoryId": "QA_CRAVING_CAT_BREADS",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "savoury",
+      "spice": "mild",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "wheat",
+        "oil"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_PANEER_BUTTER_MASALA": {
+      "recipe": "PANEER_BUTTER_MASALA",
+      "categoryId": "QA_CRAVING_CAT_NORTH",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "savoury",
+      "spice": "mild",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "milk",
+        "onion",
+        "tomato"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_DAL_TADKA": {
+      "recipe": "DAL_TADKA",
+      "categoryId": "QA_CRAVING_CAT_NORTH",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "savoury",
+      "spice": "medium",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": true,
+      "fictionalIngredients": [
+        "lentil",
+        "garlic"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_RAJMA_CHAWAL": {
+      "recipe": "RAJMA_CHAWAL",
+      "categoryId": "QA_CRAVING_CAT_NORTH",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "savoury",
+      "spice": "mild",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": true,
+      "fictionalIngredients": [
+        "kidney bean",
+        "rice"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_CHOLE_BHATURE": {
+      "recipe": "CHOLE_BHATURE",
+      "categoryId": "QA_CRAVING_CAT_NORTH",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "spicy",
+      "spice": "hot",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "chickpea",
+        "wheat"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_CHICKEN_BIRYANI": {
+      "recipe": "CHICKEN_BIRYANI",
+      "categoryId": "QA_CRAVING_CAT_MUGHLAI",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "spicy",
+      "spice": "hot",
+      "veg": false,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "chicken",
+        "rice",
+        "onion"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_CHICKEN_CURRY": {
+      "recipe": "CHICKEN_CURRY",
+      "categoryId": "QA_CRAVING_CAT_MUGHLAI",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "spicy",
+      "spice": "hot",
+      "veg": false,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "chicken",
+        "onion"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_BUTTER_CHICKEN": {
+      "recipe": "BUTTER_CHICKEN",
+      "categoryId": "QA_CRAVING_CAT_MUGHLAI",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "savoury",
+      "spice": "mild",
+      "veg": false,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "chicken",
+        "milk",
+        "tomato"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_VEG_FRIED_RICE": {
+      "recipe": "VEG_FRIED_RICE",
+      "categoryId": "QA_CRAVING_CAT_CHINESE",
+      "family": null,
+      "cuisine": "Indo-Chinese",
+      "taste": "savoury",
+      "spice": "mild",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": true,
+      "fictionalIngredients": [
+        "rice",
+        "carrot"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_CHICKEN_FRIED_RICE": {
+      "recipe": "CHICKEN_FRIED_RICE",
+      "categoryId": "QA_CRAVING_CAT_CHINESE",
+      "family": null,
+      "cuisine": "Indo-Chinese",
+      "taste": "savoury",
+      "spice": "medium",
+      "veg": false,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "chicken",
+        "rice",
+        "egg"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_VEG_HAKKA_NOODLES": {
+      "recipe": "VEG_HAKKA_NOODLES",
+      "categoryId": "QA_CRAVING_CAT_CHINESE",
+      "family": null,
+      "cuisine": "Indo-Chinese",
+      "taste": "savoury",
+      "spice": "medium",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "wheat",
+        "carrot"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_CHICKEN_MANCHURIAN": {
+      "recipe": "CHICKEN_MANCHURIAN",
+      "categoryId": "QA_CRAVING_CAT_CHINESE",
+      "family": null,
+      "cuisine": "Indo-Chinese",
+      "taste": "spicy",
+      "spice": "hot",
+      "veg": false,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "chicken",
+        "wheat",
+        "soy"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_CHILLI_PANEER": {
+      "recipe": "CHILLI_PANEER",
+      "categoryId": "QA_CRAVING_CAT_CHINESE",
+      "family": null,
+      "cuisine": "Indo-Chinese",
+      "taste": "spicy",
+      "spice": "hot",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "milk",
+        "soy"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_MASALA_DOSA": {
+      "recipe": "MASALA_DOSA",
+      "categoryId": "QA_CRAVING_CAT_SOUTH",
+      "family": null,
+      "cuisine": "South Indian",
+      "taste": "savoury",
+      "spice": "mild",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": true,
+      "fictionalIngredients": [
+        "rice",
+        "potato"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_IDLI_SAMBAR": {
+      "recipe": "IDLI_SAMBAR",
+      "categoryId": "QA_CRAVING_CAT_SOUTH",
+      "family": null,
+      "cuisine": "South Indian",
+      "taste": "savoury",
+      "spice": "mild",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": true,
+      "fictionalIngredients": [
+        "rice",
+        "lentil"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_MEDU_VADA": {
+      "recipe": "MEDU_VADA",
+      "categoryId": "QA_CRAVING_CAT_SOUTH",
+      "family": null,
+      "cuisine": "South Indian",
+      "taste": "savoury",
+      "spice": "medium",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "lentil",
+        "oil"
+      ],
+      "fictionalTexture": "crispy",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_VADA_PAV": {
+      "recipe": "VADA_PAV",
+      "categoryId": "QA_CRAVING_CAT_STREET",
+      "family": null,
+      "cuisine": "Maharashtrian",
+      "taste": "spicy",
+      "spice": "hot",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "potato",
+        "wheat"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_PAV_BHAJI": {
+      "recipe": "PAV_BHAJI",
+      "categoryId": "QA_CRAVING_CAT_STREET",
+      "family": null,
+      "cuisine": "Maharashtrian",
+      "taste": "savoury",
+      "spice": "medium",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "potato",
+        "wheat",
+        "milk"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_SAMOSA": {
+      "recipe": "SAMOSA",
+      "categoryId": "QA_CRAVING_CAT_STREET",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "savoury",
+      "spice": "medium",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "wheat",
+        "potato"
+      ],
+      "fictionalTexture": "crispy",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_BHEL_PURI": {
+      "recipe": "BHEL_PURI",
+      "categoryId": "QA_CRAVING_CAT_STREET",
+      "family": null,
+      "cuisine": "Maharashtrian",
+      "taste": "sour",
+      "spice": "medium",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": true,
+      "fictionalIngredients": [
+        "rice",
+        "peanut"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_VEG_SANDWICH": {
+      "recipe": "VEG_SANDWICH",
+      "categoryId": "QA_CRAVING_CAT_SNACKS",
+      "family": null,
+      "cuisine": "Other",
+      "taste": "savoury",
+      "spice": "none",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "wheat",
+        "tomato"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_CHICKEN_SANDWICH": {
+      "recipe": "CHICKEN_SANDWICH",
+      "categoryId": "QA_CRAVING_CAT_SNACKS",
+      "family": null,
+      "cuisine": "Other",
+      "taste": "savoury",
+      "spice": "mild",
+      "veg": false,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "chicken",
+        "wheat"
+      ],
+      "fictionalTexture": "unknown",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_GULAB_JAMUN": {
+      "recipe": "GULAB_JAMUN",
+      "categoryId": "QA_CRAVING_CAT_DESSERTS",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "sweet",
+      "spice": "none",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "milk",
+        "wheat"
+      ],
+      "fictionalTexture": "soft",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_JALEBI": {
+      "recipe": "JALEBI",
+      "categoryId": "QA_CRAVING_CAT_DESSERTS",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "sweet",
+      "spice": "none",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "wheat",
+        "sugar"
+      ],
+      "fictionalTexture": "soft",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_KHEER": {
+      "recipe": "KHEER",
+      "categoryId": "QA_CRAVING_CAT_DESSERTS",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "sweet",
+      "spice": "none",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "milk",
+        "rice"
+      ],
+      "fictionalTexture": "soft",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_RASMALAI": {
+      "recipe": "RASMALAI",
+      "categoryId": "QA_CRAVING_CAT_DESSERTS",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "sweet",
+      "spice": "none",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "milk"
+      ],
+      "fictionalTexture": "soft",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    },
+    "QA_CRAVING_P_GAJAR_HALWA": {
+      "recipe": "GAJAR_HALWA",
+      "categoryId": "QA_CRAVING_CAT_DESSERTS",
+      "family": null,
+      "cuisine": "North Indian",
+      "taste": "sweet",
+      "spice": "none",
+      "veg": true,
+      "metadataVerified": false,
+      "vegan": false,
+      "fictionalIngredients": [
+        "carrot",
+        "milk"
+      ],
+      "fictionalTexture": "soft",
+      "ingredientEvidenceSupported": false,
+      "allergenEvidenceSupported": false,
+      "textureEvidenceSupported": false
+    }
+  },
+  "context": {
+    "completeness": "complete",
+    "scope": "global",
+    "revision": "QA_CRAVING_NULL_OPTIONAL_V3",
+    "fresh": true
+  },
+  "composition": "null-optional"
+}
