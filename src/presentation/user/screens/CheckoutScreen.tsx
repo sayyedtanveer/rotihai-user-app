@@ -1,4 +1,5 @@
-import {validateBillingQuote,assertReviewedBill} from '../../../application/user/cart/billingQuote';
+import {customerTaxDisclosure} from '../../../core/api/customerTaxDisclosure';
+import {feeEstimate,validateBillingQuote,assertReviewedBill} from '../../../application/user/cart/billingQuote';
 import {validatedDeliveryFee} from '../../../core/location/discoveryRules';
 import {verificationContact} from '../../../application/user/auth/entryRules';
 import {provisionalContact} from '../../../core/storage/provisionalContact';
@@ -71,6 +72,9 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
   const quoteInput={chefId:group?.chefId,items:group?.items.map(i=>({id:i.id,variantId:i.variantId,quantity:i.quantity,specialInstructions:i.specialInstructions})),customerLatitude:address?.latitude,customerLongitude:address?.longitude,address:address?addressText(address):'',addressPincode:address?.pincode,couponCode:applied?.code,useWallet,useBonus};
   const fee = useQuery({queryKey:['customer',user.id,'billing-quote',JSON.stringify(quoteInput)],enabled:!!group&&!!address,retry:1,
     queryFn:async()=>{const q=validateBillingQuote(await request<any>('/api/checkout/quote',quoteInput));return {...q,deliveryFee:q.bill.deliveryFeePaise/100,freeDeliveryEligible:q.delivery.freeDeliveryEligible,deliveryRangeName:q.delivery.slab,amountForFreeDelivery:q.delivery.amountForFreeDeliveryPaise/100};}});
+  const estimate=feeEstimate(fee.error);
+  const tax=estimate?.foodTax??(fee.isSuccess?fee.data?.tax:undefined);
+  const disclosure=customerTaxDisclosure(tax);
   const subtotal=fee.data?fee.data.bill.subtotalPaise/100:cartSubtotal;
   const originalSubtotal=(fee.data?.originalSubtotalPaise??fee.data?.bill.subtotalPaise??0)/100;
   const productSavings=(fee.data?.productSavingsPaise??0)/100;
@@ -81,7 +85,7 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
   const feeExplanation=fee.data?.platformFeeExplanation||'';
   const convenience = fee.data?.bill.platformFeePaise/100 || 0;
   const deliveryFee = fee.data?.bill.deliveryFeePaise/100 || 0;
-  const beforeCredit = subtotal+deliveryFee+convenience-discount;
+  const beforeCredit = subtotal+deliveryFee+convenience-discount+(fee.data?.bill.gstAdditionalPaise??0)/100;
   const bonusAmount=fee.data?.bill.bonusCreditPaise/100 || 0;
   const afterBonus=beforeCredit;
   const walletAmount=fee.data?.bill.walletCreditPaise/100 || 0;
@@ -201,7 +205,7 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
   });
   if (!cart.ready) return <Loading />;
   if (!group) return <Page><Empty title="This basket is empty" /><Button title="View baskets" onPress={() => navigation.navigate('Cart')} /></Page>;
-  const checkoutDisabled=!preorderReady||fulfillment.mixed||!customerName.trim()||busy||!!rotiBlocked||(rotiCategory&&(rotiSettings.isPending||!!rotiSettings.error||!rotiSettings.data))||unresolved||!attemptReady||!draftReady||!address||!!validateAddress(address)||fee.isPending||!!fee.error||!payment.data||!walletSettings.data;
+  const checkoutDisabled=!preorderReady||fulfillment.mixed||!customerName.trim()||busy||!!rotiBlocked||(rotiCategory&&(rotiSettings.isPending||!!rotiSettings.error||!rotiSettings.data))||unresolved||!attemptReady||!draftReady||!address||!!validateAddress(address)||fee.isFetching||fee.isPending||!!fee.error||!payment.data||!walletSettings.data;
   return <KeyboardAvoidingView style={c.screen} behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={96}>
     <ScrollView ref={scroll} onContentSizeChange={()=>{if(error)scroll.current?.scrollToEnd({animated:true});}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={c.content}>
       <View style={c.card}>
@@ -269,28 +273,33 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
 
       <View style={c.billCard}>
         <View style={c.billHeader}><View style={c.billHeading}><Icon name="orders" color={t.primary} size={20}/><Text style={c.sectionTitle}>Bill details</Text></View><Text style={c.billBrand}>ROTIHAI</Text></View>
-        <View style={c.billBody}>{productSavings>0&&<><BillLine label="Items before offers" value={currency(originalSubtotal)}/><BillLine label="Product discounts" value={'−'+currency(productSavings)} saving/></>}<BillLine label="Item total" value={currency(subtotal)}/><BillLine label={distance===null?"Delivery fee":`Delivery fee · ~${distance.toFixed(2)} km`} value={fee.isPending?'Calculating…':fee.error?'Unavailable':deliveryFee===0?'FREE':currency(deliveryFee)} saving={!fee.isPending&&!fee.error&&deliveryFee===0}/>
+        <View style={c.billBody}>{estimate?<><Text style={c.sectionTitle}>Bill estimate · {estimate.pendingCharges?.length===1?(estimate.pendingCharges[0]==="delivery"?"delivery":"platform fee"):"fee"} tax pending</Text><BillLine label="Items" value={currency(estimate.subtotalPaise/100)}/><BillLine label="Delivery" value={currency(estimate.deliveryFeePaise/100)}/>{estimate.platformFeePaise>0&&<BillLine label="Platform fee" value={currency(estimate.platformFeePaise/100)}/>}{estimate.discountPaise>0&&<BillLine label="Discount" value={"−"+currency(estimate.discountPaise/100)}/>}<Pressable onPress={()=>void fee.refetch()} accessibilityRole="button"><Text style={c.sectionTitle}>Refresh bill</Text></Pressable></>:<>{productSavings>0&&<><BillLine label="Items before offers" value={currency(originalSubtotal)}/><BillLine label="Product discounts" value={'−'+currency(productSavings)} saving/></>}<BillLine label="Item total" value={currency(subtotal)}/><BillLine label={distance===null?"Delivery fee":`Delivery fee · ~${distance.toFixed(2)} km`} value={fee.isPending?'Calculating…':fee.error?'Unavailable':deliveryFee===0?'FREE':currency(deliveryFee)} saving={!fee.isPending&&!fee.error&&deliveryFee===0}/>
           <BillLine label="Convenience fee" value={fee.isPending?'Calculating…':convenience>0?currency(convenience):'WAIVED'} saving={fee.isSuccess&&convenience===0}/>{!!feeExplanation&&<Text style={c.secondary}>{feeExplanation}</Text>}
           {bonusAmount>0&&<BillLine label="Checkout bonus" value={'−'+currency(bonusAmount)} saving/>}
           {discount>0&&<BillLine label="Coupon discount" value={'−'+currency(discount)} saving/>}
           {walletAmount>0&&<BillLine label="Wallet credit" value={'−'+currency(walletAmount)} saving/>}
+        </>}
+        {disclosure&&disclosure.additional.map(row=>{const l=tax.lines.find((line:any)=>line.id===row.id);return <View key={row.id}>
+         <BillLine label={row.label} value={currency(row.paise/100)}/>
+         <Text style={c.secondary}>{['cgst','sgst','utgst','igst'].filter(k=>l[k+'Paise']>0).map(k=>k.toUpperCase()+' '+currency(l[k+'Paise']/100)).join(' · ')}</Text>
+        </View>})}
         </View>
         {fee.isSuccess&&Number(fee.data.amountForFreeDelivery)>0&&<View style={c.billSaving}><Text style={c.saving}>Add {currency(fee.data.amountForFreeDelivery)} in items for free delivery</Text></View>}
         {distance!==null&&<Text style={[c.secondary,{paddingHorizontal:18,paddingBottom:12}]}>Estimated kitchen-to-address distance used for delivery pricing.</Text>}
         {discount>0&&<View style={c.billSaving}><Icon name="check" color={t.success} size={15}/><Text style={c.saving}>You saved {currency(discount)} with your coupon</Text></View>}
-        <View style={c.billTotalRow}><View style={{gap:3}}><Text style={c.billTotalLabel}>TOTAL TO PAY</Text><Text style={c.secondary}>{group.items.reduce((sum,item)=>sum+item.quantity,0)} items · delivery included</Text></View><Text style={c.billTotalAmount}>{fee.isSuccess?currency(total):fee.error?'Unavailable':'Calculating…'}</Text></View>
+        {!estimate&&<View style={c.billTotalRow}><View style={{gap:3}}><Text style={c.billTotalLabel}>TOTAL TO PAY</Text><Text style={c.secondary}>{group.items.reduce((sum,item)=>sum+item.quantity,0)} items · delivery included</Text></View><Text style={c.billTotalAmount}>{fee.isSuccess?currency(total):fee.error?'Unavailable':'Calculating…'}</Text></View>}
       </View>
 
       {unresolved&&<View style={c.card}><Text style={c.sectionTitle}>Check your previous request</Text><Text style={c.secondary}>Your basket is saved. Confirm the earlier request before placing another order.</Text><Button title="Check order status" secondary disabled={busy} onPress={reconcile}/></View>}
       {savedPayment&&!['backend_recorded','closed'].includes(savedPayment.phase)&&<View style={c.card}><Text style={c.sectionTitle}>Continue your existing payment</Text><Text style={c.secondary}>Your order is already saved. Continue with the same reference.</Text><Button title="Resume payment" secondary onPress={()=>navigation.navigate('Payment',{id:savedPayment.id,kind:savedPayment.kind,amount:savedPayment.amount})}/></View>}
       {rotiBlocked&&<View style={c.card}><Text style={c.sectionTitle}>Ordering window</Text><Text style={c.secondary}>{rotiSettings.data?.blockMessage}</Text></View>}
-      <ErrorView error={error||(fulfillment.mixed?'Instant and preorder-only items need separate checkouts. Please update your cart.':null)||fee.error||payment.error||walletSettings.error||(rotiCategory?rotiSettings.error:null)} retry={()=>{void fee.refetch();void payment.refetch();}}/>
+      <ErrorView error={error||(fulfillment.mixed?'Instant and preorder-only items need separate checkouts. Please update your cart.':null)||(!estimate&&fee.error)||payment.error||walletSettings.error||(rotiCategory?rotiSettings.error:null)} retry={()=>{void fee.refetch();void payment.refetch();}}/>
       <Text style={c.reviewNote}>Please check your items and delivery address before placing your order.</Text>
     </ScrollView>
     <View style={[c.footer,{paddingBottom:Math.max(insets.bottom,12)}]}>
       <View style={c.paymentRow}><View style={c.upiBadge}><Text style={c.upiText}>UPI</Text></View><Text style={c.paymentText}>GPay, UPI apps or QR</Text><Icon name="check" color={t.success} size={16}/></View>
-      <View style={c.footerRow}><View style={c.footerAmount}><Text style={c.total}>{fee.isSuccess?currency(total):fee.error?'Unavailable':'Calculating…'}</Text><Text style={c.secondary}>TOTAL TO PAY</Text></View>
-        <Pressable accessibilityRole="button" accessibilityLabel={busy?'Placing order':'Place order · '+currency(total)} accessibilityState={{disabled:checkoutDisabled}} disabled={checkoutDisabled} onPress={()=>void placeOrder()} style={({pressed})=>[c.placeButton,(checkoutDisabled||pressed)&&{opacity:.5}]}>{busy?<ActivityIndicator color="#fff"/>:<><Text style={c.placeText}>Place order</Text><Icon name="arrow" color="#fff" size={19}/></>}</Pressable>
+      <View style={c.footerRow}><View style={c.footerAmount}><Text style={c.total}>{estimate?"Pending":fee.isSuccess?currency(total):fee.error?'Unavailable':'Calculating…'}</Text><Text style={c.secondary}>{estimate?"ESTIMATE ONLY":"TOTAL TO PAY"}</Text></View>
+        <Pressable accessibilityRole="button" accessibilityLabel={estimate?'Final bill pending':busy?'Placing order':'Place order · '+currency(total)} accessibilityState={{disabled:checkoutDisabled}} disabled={checkoutDisabled} onPress={()=>void placeOrder()} style={({pressed})=>[c.placeButton,(checkoutDisabled||pressed)&&{opacity:.5}]}>{busy?<ActivityIndicator color="#fff"/>:<><Text style={c.placeText}>Place order</Text><Icon name="arrow" color="#fff" size={19}/></>}</Pressable>
       </View>
     </View>
   </KeyboardAvoidingView>;
