@@ -1,17 +1,17 @@
 import {effectiveFulfillmentMode} from '../catalog/menuRules';
 import type { CartItem, Product, ProductOffer, Slot, Chef } from '../../../core/api/models';
 import { lineTotal, money, businessDate } from './cartRules';
-export function validateFreshItem(item: CartItem, product: Product, offer: ProductOffer | null, chef?:Chef) {
+export function validateFreshItem(item: CartItem, product: Product, offer: ProductOffer | null, chef?:Chef, usesAuthoritativeQuote = false) {
   const variant = product.variants?.find(v => v.id === item.variantId);
   if (!product.isAvailable || product.chefId !== item.chefId || product.categoryId !== item.categoryId ||
       (product.hasVariants && !item.variantId) || (item.variantId && (!variant?.isActive || !variant.isAvailable)) ||
-      (variant?.stockQuantity ?? product.stockQuantity) < item.quantity)
+      (!product.madeToOrder && (variant?.stockQuantity ?? product.stockQuantity) < item.quantity))
     throw new Error(item.name + ' is no longer available in that quantity. Update your cart.');
   const activeOffer = !item.variantId && offer && offer.isActive !== false && (!offer.validUntil || Date.parse(offer.validUntil) > Date.now()) ? offer : null;
   if (activeOffer?.maxOrderQuantity != null && item.quantity > activeOffer.maxOrderQuantity)
     throw new Error(item.name + ' now has a lower quantity limit. Update your cart.');
   const fresh = { ...item, price: Number(variant?.price ?? product.price), offerPercentage: product.offerPercentage, offer: activeOffer };
-  if (money(fresh.price) !== money(item.price) || lineTotal(fresh) !== lineTotal(item))
+  if (!usesAuthoritativeQuote && (money(fresh.price) !== money(item.price) || lineTotal(fresh) !== lineTotal(item)))
     throw new Error(item.name + ' has a new price or offer. Remove it from your basket and add it again.');
   if ((product.effectiveMode||chef) && effectiveFulfillmentMode(product,chef) !== item.effectiveMode)
     throw new Error(item.name + ' has a new delivery mode. Add it to your basket again.');
@@ -23,7 +23,7 @@ export function slotTiming(slot: Slot, date: string, now = Date.now()) {
 }
 
 export function rotiOrderingBlocked(settings:import('../../../core/api/models').RotiSettings|undefined,requiresSlot:boolean){return requiresSlot&&!!settings?.isActive&&!!settings.isInBlockedPeriod;}
-export function assertRotiOrderingAllowed(settings:import('../../../core/api/models').RotiSettings){if(!settings||typeof settings.isActive!=='boolean'||typeof settings.isInBlockedPeriod!=='boolean'||typeof settings.isPastLastOrderTime!=='boolean')throw new Error('Current ordering rules could not be loaded. Refresh before placing your order.');if(rotiOrderingBlocked(settings,true))throw new Error(settings.blockMessage||'Ordering is unavailable during the current kitchen window.');}
+export function assertRotiOrderingAllowed(settings:import('../../../core/api/models').RotiSettings|undefined){if(!settings||typeof settings.isActive!=='boolean'||typeof settings.isInBlockedPeriod!=='boolean'||typeof settings.isPastLastOrderTime!=='boolean')throw new Error('Current ordering rules could not be loaded. Refresh before placing your order.');if(rotiOrderingBlocked(settings,true))throw new Error(settings.blockMessage||'Ordering is unavailable during the current kitchen window.');}
 
 // The server blocks the roti morning window. A past last-order flag is slot/cutoff metadata, not a blanket ban on other categories or future delivery dates.
 

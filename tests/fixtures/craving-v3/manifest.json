@@ -1,0 +1,65 @@
+{
+  "version": 3,
+  "seed": 2026112803,
+  "cases": 1440,
+  "uniqueAfterNumericNeutralization": 1440,
+  "baseUniqueDishes": 30,
+  "caseSha256": "c4500d6bc85c93613a0914337b5bd8411712af100da731f3cd8d6db23c18bb41",
+  "counts": {
+    "family": {
+      "absent-food": 48,
+      "allergen-unverified": 48,
+      "alternatives": 48,
+      "ambiguous": 48,
+      "asr-variation": 48,
+      "budget": 48,
+      "category": 48,
+      "changed-mind": 48,
+      "contradiction": 48,
+      "cuisine": 48,
+      "devanagari": 48,
+      "exact-dish": 48,
+      "informal": 48,
+      "ingredient-unverified": 48,
+      "long-context": 48,
+      "missing-metadata": 48,
+      "mixed-script": 48,
+      "multiple-dishes": 48,
+      "negation": 48,
+      "out-of-area": 48,
+      "quantity": 48,
+      "roman-alias": 48,
+      "scheduled": 48,
+      "soft-preference": 48,
+      "spelling": 48,
+      "taste": 48,
+      "texture-unverified": 48,
+      "unavailable": 48,
+      "unknown-modifier": 48,
+      "variant": 48
+    },
+    "language": {
+      "English": 480,
+      "Hindi": 480,
+      "Hinglish": 480
+    },
+    "partition": {
+      "development": 864,
+      "holdout": 288,
+      "validation": 288
+    },
+    "composition": {
+      "base": 1309,
+      "catalog-shift": 67,
+      "duplicate-offerings": 9,
+      "inactive-variants": 7,
+      "null-optional": 26,
+      "partial-catalog": 12,
+      "variant-metadata-missing": 10
+    }
+  },
+  "goldPolicy": "Independent semantic predicates over fictional facts; no search engine, engine normalizer or engine output imports.",
+  "holdoutPolicy": "Reserved authoring structures and catalog-shift identities. Synthetic team-authored evaluation, not blinded customer/speaker accuracy.",
+  "unsupportedEvidencePolicy": "Ingredient/allergen/texture sidecars are never public compliance evidence; these hard requests expect UNVERIFIED.",
+  "databaseIntegration": "NOT TESTED: fixture-only, no authorized isolated PostgreSQL was established."
+}

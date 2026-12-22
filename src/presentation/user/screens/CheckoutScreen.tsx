@@ -1,13 +1,18 @@
-import {validateBillingQuote,assertReviewedBill} from '../../../application/user/cart/billingQuote';
+import {CustomerBillCard,receiptChargeRows} from '../components/CustomerBillCard';
+import {recoveryRequest,validateAttemptRecovery,recoveredDestination,type OrderAttempt} from '../../../application/user/payments/orderAttemptRecovery';
+import {recoverCheckoutPayment} from '../../../application/user/payments/checkoutPaymentRecovery';
+import {orderForCustomer} from '../../../application/user/orders/orderRules';
+import { offerQuantityLabel, cartLinePrices } from "../../../application/user/cart/cartRules";
+import {feeEstimate,validateBillingQuote,assertReviewedBill,checkoutQuoteInput,checkoutQuoteQuery} from '../../../application/user/cart/billingQuote';
 import {validatedDeliveryFee} from '../../../core/location/discoveryRules';
 import {verificationContact} from '../../../application/user/auth/entryRules';
 import {provisionalContact} from '../../../core/storage/provisionalContact';
-import {verifyCheckoutCoupon,verifyCheckoutReferral} from '../../../application/user/cart/couponRules';
+import {verifyCheckoutReferral} from '../../../application/user/cart/couponRules';
 import {checkoutDraftKey} from '../../../core/storage/checkoutState';
 import {pendingPayment} from '../../../core/storage/pendingPayment';
-import {cartSignature,receiptForCreatedOrder,type PendingPayment} from '../../../application/user/payments/paymentRules';
+import {cartSignature,guestReceiptMatches,receiptForCreatedOrder,type PendingPayment} from '../../../application/user/payments/paymentRules';
 import {requireConnection} from '../../../core/api/connectivity';
-import {readPrivateJson,writePrivateJson} from '../../../core/storage/privateJson';
+import {readPrivateJson,writePrivateJson,removePrivateJson} from '../../../core/storage/privateJson';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Alert,ActivityIndicator,KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,View } from 'react-native';
@@ -17,20 +22,20 @@ import {theme as t} from '../theme/theme';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useApi, useCustomer } from '../../../core/providers/CustomerProvider';
-import type { Category, Chef, Order, PaymentSettings, Slot, WalletSettings, CartSettings, Product, ProductOffer, RotiSettings } from '../../../core/api/models';
+import type { Category, Chef, Order, PaymentSettings, Slot, WalletSettings, CartSettings, Product, ProductOffer, RotiSettings, Schedule } from '../../../core/api/models';
 import { useCart } from '../../../application/user/cart/CartProvider';
-import { cartFulfillment, billingDistance, addressText, businessDate, lineTotal, money, platformFee, readAddress, validateAddress } from '../../../application/user/cart/cartRules';
+import { cartFulfillment, addressText, businessDate, lineTotal, money, platformFee, readAddress, validateAddress } from '../../../application/user/cart/cartRules';
 import { currentProductOffer,validateFreshItem, slotTiming,slotHasCapacity,selectedDeliverySchedule,formatScheduleTime,scheduleSlotLabel,availablePreorderMeals,selectedPreorderMeal,rotiOrderingBlocked,assertRotiOrderingAllowed } from '../../../application/user/cart/checkoutRules';
 import type { Routes } from '../navigation/types';
 import { Page, Title, Card, Heading, Body, Button, Field, Row, Chip, Toggle, ErrorView, Empty, Loading, Photo, currency } from '../components/UI';
 const confirm = (title: string, message: string) => new Promise<boolean>(resolve => Alert.alert(title, message, [{ text: 'Go back', style: 'cancel', onPress: () => resolve(false) }, { text: 'Continue', onPress: () => resolve(true) }], { cancelable: false }));
 export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Routes, 'Checkout'>) {
-  const cart = useCart(), { user, token, deliveryAddress:address, request: apiRequest } = useCustomer(), client = useQueryClient();
+  const cart = useCart(), { user, token, deliveryAddress:address, request: apiRequest, login } = useCustomer(), client = useQueryClient();
   const request=React.useCallback(<T,>(path:string,body?:unknown,method?:string)=>apiRequest<T>(path,body,method,{'X-RotiHai-Require-Fresh':'1'}),[apiRequest]);
   const insets=useSafeAreaInsets(),scroll=useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(()=>{navigation.setOptions({title:'Review order',headerShadowVisible:false,headerStyle:{backgroundColor:'#fffaf3'},headerTitleStyle:{fontFamily:t.bold,fontSize:18},headerTintColor:'#22262e'});},[navigation]);
   const group = cart.groups.find(g => g.key === route.params.cartKey);
-  const cartSubtotal = money(group?.items.reduce((sum, item) => sum + lineTotal(item), 0));
+  const cartSubtotal = money(cartLinePrices(group?.items ?? []).reduce((sum, line) => sum + line.total, 0));
   const payment = useApi<PaymentSettings>('/api/payment-settings');
   const wallet = useApi<{balance: number}>('/api/user/wallet',{enabled:!!token});
   const walletSettings = useApi<WalletSettings>('/api/wallet-settings');
@@ -45,16 +50,19 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
   const [showDetails,setShowDetails]=useState(false),[showCoupon,setShowCoupon]=useState(false),[showSchedule,setShowSchedule]=useState(false),[scheduleNow,setScheduleNow]=useState(Date.now());
   const [referralInput,setReferralInput]=useState(''),[checkedReferral,setCheckedReferral]=useState<{code:string;message:string}|null>(null);
   const referralEligibility=useApi<{eligible:boolean;reason?:string}>('/api/user/referral-eligibility',{enabled:!!token});
-  const [useWallet, setUseWallet] = useState(false), [useBonus, setUseBonus] = useState(false);
+  const [useWallet, setUseWallet] = useState(false);
   const [instructions, setInstructions] = useState(''), [email, setEmail] = useState(user.email || '');
   const [error, setError] = useState<string | null>(null), [busy, setBusy] = useState(false), lock = useRef(false);
   const attemptKey = (__DEV__&&process.env.EXPO_PUBLIC_UI_REVIEW==='1'?'rotihai.review.order-attempt:':'customer-order-attempt:') + user.id;
+  const secureAttemptKey=(__DEV__&&process.env.EXPO_PUBLIC_UI_REVIEW==='1'?'rotihai.review.order-request.':'customer-order-request.')+user.id;
   const [savedPayment,setSavedPayment]=useState<PendingPayment|null>(null),[draftReady,setDraftReady]=useState(false);
   const draftKey=checkoutDraftKey(user.id,route.params.cartKey);
-  useEffect(()=>{let active=true;setDraftReady(false);setMeal('');setSlotId('');setDate(businessDate(group?.items.some(i=>i.effectiveMode==='preorder')?1:0));setShowSchedule(false);void Promise.all([pendingPayment.read(user.id),readPrivateJson<any>(draftKey)]).then(([payment,draft])=>{if(!active)return;setSavedPayment(payment);if(draft){setEmail(draft.email||'');setInstructions(draft.instructions||'');setDate(draft.date||businessDate(group?.items.some(i=>i.effectiveMode==='preorder')?1:0));setSlotId(draft.slotId||'');setMeal(draft.meal||'');setCoupon(draft.coupon||'');}setDraftReady(true);}).catch(()=>setError('Your saved checkout could not be restored. Please review it before continuing.'));return()=>{active=false;};},[draftKey,user.id]);
-  useEffect(()=>{if(!draftReady)return;const timer=setTimeout(()=>void writePrivateJson(draftKey,{email,instructions,date,slotId,meal,coupon}).catch(()=>setError('Could not save checkout on this device.')),300);return()=>clearTimeout(timer);},[draftReady,draftKey,email,instructions,date,slotId,meal,coupon]);
+  useEffect(()=>{let active=true;setDraftReady(false);setMeal('');setSlotId('');setDate(businessDate(group?.items.some(i=>i.effectiveMode==='preorder')?1:0));setShowSchedule(false);void Promise.all([pendingPayment.read(user.id),readPrivateJson<any>(draftKey)]).then(([payment,draft])=>{if(!active)return;setSavedPayment(payment);if(draft){setEmail(draft.email||'');setInstructions(draft.instructions||'');setDate(draft.date||businessDate(group?.items.some(i=>i.effectiveMode==='preorder')?1:0));setSlotId(draft.slotId||'');setMeal(draft.meal||'');setCoupon(draft.coupon||'');setReferralInput(draft.referralInput||'');setCheckedReferral(null);}setDraftReady(true);}).catch(()=>setError('Your saved checkout could not be restored. Please review it before continuing.'));return()=>{active=false;};},[draftKey,user.id]);
+  useEffect(()=>{if(!draftReady)return;const timer=setTimeout(()=>void writePrivateJson(draftKey,{email,instructions,date,slotId,meal,coupon,referralInput}).catch(()=>setError('Could not save checkout on this device.')),300);return()=>clearTimeout(timer);},[draftReady,draftKey,email,instructions,date,slotId,meal,coupon,referralInput]);
   const [unresolved,setUnresolved] = useState(false), [attemptReady,setAttemptReady] = useState(false);
-  useEffect(()=>{let active=true;void AsyncStorage.getItem(attemptKey).then(value=>{if(active){setUnresolved(!!value);setAttemptReady(true);}}).catch(()=>{if(active)setError('Cannot check the previous order attempt. Restart the app before placing an order.');});return()=>{active=false;};},[attemptKey]);
+  const [recoveredOrders,setRecoveredOrders]=useState<Order[]>([]);
+  async function readAttempt():Promise<OrderAttempt|null>{const secure=await readPrivateJson<OrderAttempt>(secureAttemptKey);if(secure)return secure;const raw=await AsyncStorage.getItem(attemptKey);return raw?JSON.parse(raw):null;}
+  useEffect(()=>{let active=true;void readAttempt().then(value=>{if(active){setUnresolved(!!value);setAttemptReady(true);}}).catch(()=>{if(active)setError('Cannot check the previous order attempt. Restart the app before placing an order.');});return()=>{active=false;};},[attemptKey]);
   const fulfillment=cartFulfillment(group?.items||[]),preorder=fulfillment.preorder;
   const category = categories.data?.find(c => c.id === group?.categoryId);
   const rotiCategory=!!(category?.name||group?.categoryName||'').toLowerCase().includes('roti');
@@ -68,30 +76,26 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
   const preorderReady=!preorder||(!!chosenPreorder&&!chosenPreorder.expired&&!!chefForSlots&&chefForSlots.isActive!==false&&!preorderChef.isPending&&!preorderSettings.isPending&&!preorderChef.error&&!preorderSettings.error);
   const rotiSettings=useApi<RotiSettings>('/api/roti-settings',{enabled:rotiCategory,interval:60000});
   const rotiBlocked=rotiOrderingBlocked(rotiSettings.data,rotiCategory);
-  const quoteInput={chefId:group?.chefId,items:group?.items.map(i=>({id:i.id,variantId:i.variantId,quantity:i.quantity,specialInstructions:i.specialInstructions})),customerLatitude:address?.latitude,customerLongitude:address?.longitude,address:address?addressText(address):'',addressPincode:address?.pincode,couponCode:applied?.code,useWallet,useBonus};
-  const fee = useQuery({queryKey:['customer',user.id,'billing-quote',JSON.stringify(quoteInput)],enabled:!!group&&!!address,retry:1,
-    queryFn:async()=>{const q=validateBillingQuote(await request<any>('/api/checkout/quote',quoteInput));return {...q,deliveryFee:q.bill.deliveryFeePaise/100,freeDeliveryEligible:q.delivery.freeDeliveryEligible,deliveryRangeName:q.delivery.slab,amountForFreeDelivery:q.delivery.amountForFreeDeliveryPaise/100};}});
+  const quoteInput=checkoutQuoteInput(group?.chefId,group?.items,address,applied?.code,useWallet,false);
+  const fee = useQuery({...checkoutQuoteQuery(user.id,request,quoteInput),enabled:!!group&&!!address,retry:1});
+  const estimate = feeEstimate(fee.error);
   const subtotal=fee.data?fee.data.bill.subtotalPaise/100:cartSubtotal;
-  const originalSubtotal=(fee.data?.originalSubtotalPaise??fee.data?.bill.subtotalPaise??0)/100;
   const productSavings=(fee.data?.productSavingsPaise??0)/100;
-  const bonus = useQuery({ queryKey: ['customer', user.id, 'bonus', subtotal], enabled: !!token && subtotal > 0,
-    queryFn: () => request<{eligible: boolean; bonus: number; reason?: string}>('/api/user/check-bonus-eligibility', { orderTotal: subtotal }) });
   const discount = fee.data?.bill.discountPaise/100 || 0;
-  const distance = fee.data?.distance.billingDistanceKm ?? null;
   const feeExplanation=fee.data?.platformFeeExplanation||'';
   const convenience = fee.data?.bill.platformFeePaise/100 || 0;
-  const deliveryFee = fee.data?.bill.deliveryFeePaise/100 || 0;
-  const beforeCredit = subtotal+deliveryFee+convenience-discount;
-  const bonusAmount=fee.data?.bill.bonusCreditPaise/100 || 0;
-  const afterBonus=beforeCredit;
   const walletAmount=fee.data?.bill.walletCreditPaise/100 || 0;
   const quotedWallet=fee.data?.wallet;
   const total=fee.data?.bill.payablePaise/100 || 0;
   const setting = cartSettings.data?.find(s => s.categoryId === group?.categoryId);
   const run = async (fn: () => Promise<void>) => {
     if (lock.current) return; lock.current = true; setBusy(true); setError(null);
-    try { await fn(); } catch (e) { const failure=e as any;setError(failure.message);if(failure.status===409){await fee.refetch();await AsyncStorage.removeItem(attemptKey);setUnresolved(false);} }
+    try { await fn(); } catch (e) { const failure=e as any;setError(failure.message);if(failure.status===409){await fee.refetch();} }
     finally { lock.current = false; setBusy(false); }
+  };
+  const verifyCheckoutContact = async () => {
+    await writePrivateJson(draftKey, {email,instructions,date,slotId,meal,coupon,referralInput});
+    login({name:'Checkout',params:route.params});
   };
   const placeOrder = () => run(async () => {
     if(fulfillment.mixed)throw new Error('Instant and preorder-only items need separate checkouts. Remove one delivery type from this basket.');
@@ -100,42 +104,54 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
     const checkoutPhone=await verificationContact([user.phone],()=>provisionalContact.read());
     if(!checkoutPhone)throw new Error('Your saved delivery number could not be restored. Reopen the app and try again.');
     if(!token)await provisionalContact.save(checkoutPhone,customerName);
-    const previousPayment=await pendingPayment.read(user.id);if(previousPayment&&!['backend_recorded','closed'].includes(previousPayment.phase)){navigation.navigate('Payment',{id:previousPayment.id,kind:previousPayment.kind,amount:previousPayment.amount});return;}
-    if (!attemptReady || unresolved || await AsyncStorage.getItem(attemptKey)) throw new Error('A previous order may have been received. Review Your orders or contact support before placing another order.');
     if (!group || !address) throw new Error('Choose a delivery address first.');
+    const recovery=await recoverCheckoutPayment(await pendingPayment.read(user.id),{key:group.key,items:group.items},{
+      read:async saved=>{
+        if(saved.kind==='order'){
+          const latest=await request<Order>('/api/orders/'+encodeURIComponent(saved.id));
+          if(token?!orderForCustomer(latest,user):!guestReceiptMatches(latest,saved))throw new Error('The saved order could not be verified for this account. Check Saved checkout before continuing.');
+          return {id:latest.id,status:latest.status,paymentStatus:latest.paymentStatus};
+        }
+        const latest=(await request<Schedule>('/api/subscriptions/'+encodeURIComponent(saved.id)+'/schedule')).subscription;
+        return {id:latest.id,status:latest.status,paymentStatus:latest.isPaid?'paid':'pending'};
+      },
+      save:async saved=>{await pendingPayment.save(user.id,saved);setSavedPayment(saved);},
+    });
+    if(recovery.action==='resume'&&recovery.payment){
+      const saved=recovery.payment;
+      if(!recovery.sameBasket&&!await confirm('Another payment is saved','A previous '+(saved.kind==='order'?'order':'subscription')+' payment of '+currency(saved.amount)+' is still pending. Open that payment first? Your current basket stays saved.'))return;
+      navigation.navigate('Payment',{id:saved.id,kind:saved.kind,amount:saved.amount});return;
+    }
+    if(!attemptReady)throw new Error('Your saved checkout is still loading.');
+    if(unresolved||await readAttempt()){setUnresolved(true);throw new Error('Your checkout is saved. Tap Continue to payment to resume it safely.');}
     const invalid = validateAddress(address); if (invalid) throw new Error(invalid);
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a valid email address.');
     if (preorder && !meal) throw new Error('Choose a preorder meal time.');
-    if (coupon.trim() && (!applied || applied.code !== coupon.trim().toUpperCase() || applied.subtotal !== subtotal)) throw new Error('Apply or remove the coupon before continuing.');
-    const latestCategories=await request<Category[]>('/api/categories'),currentCategory=latestCategories.find(c=>c.id===group.categoryId);if(!currentCategory)throw new Error('This food category is no longer available.');client.setQueryData(['customer',user.id,'/api/categories'],latestCategories);
+    if (coupon.trim() && (!applied || applied.code !== coupon.trim().toUpperCase())) throw new Error('Apply or remove the coupon before continuing.');
+    const [latestCategories,chef,products,freshPayment,freshWallet,freshWalletSettings,freshSlots,orderingRules] = await Promise.all([
+      request<Category[]>('/api/categories'),
+      request<Chef>('/api/chefs/'+encodeURIComponent(group.chefId)),
+      Promise.all(group.items.map(async item => {
+        const product=await request<Product>('/api/products/'+encodeURIComponent(item.id));
+        return {item,product,offer:await currentProductOffer(request,product,item.offer)};
+      })),
+      payment.refetch(), token?wallet.refetch():Promise.resolve({error:null}), walletSettings.refetch(),
+      offersSchedule&&!preorder&&slotId?request<Slot[]>('/api/delivery-slots'):Promise.resolve(undefined),
+      rotiCategory?request<RotiSettings>('/api/roti-settings'):Promise.resolve(undefined),
+    ]);
+    const currentCategory=latestCategories.find(c=>c.id===group.categoryId);if(!currentCategory)throw new Error('This food category is no longer available.');client.setQueryData(['customer',user.id,'/api/categories'],latestCategories);
     const latestRoti=currentCategory.name.toLowerCase().includes('roti');if((preorder||!!currentCategory.requiresDeliverySlot||latestRoti)!==offersSchedule||latestRoti!==rotiCategory)throw new Error('The delivery options changed. Review your refreshed checkout before continuing.');
-    if(latestRoti){const rules=await request<RotiSettings>('/api/roti-settings');assertRotiOrderingAllowed(rules);}
-    const chef = await request<Chef>('/api/chefs/' + encodeURIComponent(group.chefId));
+    if(latestRoti)assertRotiOrderingAllowed(orderingRules);
     if (chef.isActive===false||(!(chef.isCurrentlyOpen ?? chef.isActive) && !preorder)) throw new Error('This kitchen is currently closed.');
-    // Validate stock/variants against fresh responses before a mutation.
-    await Promise.all(group.items.map(async item => {
-      const product=await request<Product>('/api/products/'+encodeURIComponent(item.id));
-      validateFreshItem(item,product,await currentProductOffer(request,product,item.offer),chef);
-    }));
+    for (const {item,product,offer} of products) validateFreshItem(item,product,offer,chef,true);
     let freshRegularSlot:Slot|undefined;
-    if (offersSchedule && !preorder && slotId) {
-      const freshSlots=await request<Slot[]>('/api/delivery-slots');client.setQueryData(['customer',user.id,'/api/delivery-slots'],freshSlots);
+    if (freshSlots) {
+      client.setQueryData(['customer',user.id,'/api/delivery-slots'],freshSlots);
       const selected = freshSlots.find(s => s.id === slotId && s.isActive !== false && slotHasCapacity(s));
       if (!selected || slotTiming(selected, date).ended) throw new Error('This slot has passed or is unavailable. Choose another slot.');
       freshRegularSlot=selected;
       if (slotTiming(selected, date).late && !await confirm('Kitchen confirmation required', 'The booking cutoff has passed. The kitchen must confirm this delivery. Continue?')) return;
     }
-    if (applied) {
-      try {
-        const fresh = await verifyCheckoutCoupon(request,applied.code,subtotal);
-        if (money(fresh.discountAmount) !== money(applied.discountAmount)) {
-          setApplied({...fresh, subtotal}); throw new Error('The coupon discount changed. Review your total and continue.');
-        }
-      } catch (e) {
-        throw e;
-      }
-    }
-    const [freshPayment, freshWallet, freshWalletSettings] = await Promise.all([payment.refetch(), token?wallet.refetch():Promise.resolve({data:{balance:0},error:null}), walletSettings.refetch()]);
     if (freshPayment.error || freshWallet.error || freshWalletSettings.error) throw new Error('Could not refresh checkout settings. Please try again.');
     let preorderTime: string | undefined;
     if (preorder) {
@@ -147,12 +163,15 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
       if (check.requiresChefConfirmation && !await confirm('Kitchen confirmation required', check.warning || 'This preorder needs confirmation from the kitchen. Continue?')) return;
     }
     if(referralInput.trim()&&!checkedReferral)throw new Error('Apply your referral code or clear it before placing the order.');
+    if(checkedReferral&&!token){await verifyCheckoutContact();return;}
     if(checkedReferral)await verifyCheckoutReferral(request,checkedReferral.code,subtotal);
-    const freshFee = await fee.refetch();
+    // The order endpoint compares this exact reviewed quote with authoritative current pricing.
+    const freshFee = fee.data && Date.parse(fee.data.expiresAt)>Date.now()+15_000
+      ? {data:fee.data,error:null} : await fee.refetch();
     if (freshFee.error || !freshFee.data) throw freshFee.error || new Error('Unable to validate delivery charges.');
     if (freshFee.data.deliveryRangeName?.toLowerCase().includes('outside')) throw new Error('This kitchen does not deliver to your selected location. Choose another kitchen or address.');
     const freshDelivery = validatedDeliveryFee(freshFee.data);
-    assertReviewedBill(fee.data,freshFee.data);
+    if (freshFee.data !== fee.data) assertReviewedBill(fee.data,freshFee.data);
 
     let claimed = 0;
 
@@ -165,48 +184,83 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
       chefId: group.chefId, categoryId: group.categoryId, categoryName: currentCategory.name,
       items: group.items.map(item => ({ id: item.id, name: item.name, price: money(lineTotal(item) / item.quantity), quantity: item.quantity,
         chefId: item.chefId, categoryId: item.categoryId, variantId: item.variantId, variantName: item.variantName, specialInstructions: item.specialInstructions })),
-      quoteId:freshFee.data.quoteId,useWallet,useBonus,referralCode:checkedReferral?.code,
+      quoteId:freshFee.data.quoteId,useWallet,referralCode:checkedReferral?.code,
       subtotal, deliveryFee: freshDelivery, platformFee: convenience, discount, total, couponCode: applied?.code, walletAmountUsed: walletAmount, bonusUsedAtCheckout: claimed,
       effectiveMode: preorder ? 'preorder' : undefined, ...schedule,
       status: 'pending', paymentStatus: 'pending',
     };
-    await AsyncStorage.setItem(attemptKey, JSON.stringify({createdAt:new Date().toISOString(),cartKey:group.key,items:group.items.map(i=>({id:i.id,variantId:i.variantId,quantity:i.quantity,specialInstructions:i.specialInstructions}))}));
+    const attempt:OrderAttempt={version:2,paymentAccessToken:freshFee.data.paymentAccessToken,amount:freshFee.data.bill.payablePaise/100,requestKey:freshFee.data.quoteId,quoteId:freshFee.data.quoteId,createdAt:new Date().toISOString(),cartKey:group.key,items:group.items.map(i=>({id:i.id,variantId:i.variantId,quantity:i.quantity,specialInstructions:i.specialInstructions}))};
+    await writePrivateJson(secureAttemptKey,attempt);
+    await AsyncStorage.setItem(attemptKey,JSON.stringify({createdAt:attempt.createdAt,cartKey:attempt.cartKey,items:attempt.items}));
     setUnresolved(true);
     const result = await request<Order | {order: Order}>('/api/orders', {...payload,idempotencyKey:freshFee.data.quoteId});
     const order = 'order' in result ? result.order : result;
     if (!order?.id) throw new Error('Order submission returned an unexpected response. Check My Orders before trying again.');
-    await pendingPayment.save(user.id,{id:order.id,kind:'order',amount:Number(order.total),phase:'ready',createdAt:new Date().toISOString(),cartKey:group.key,cartSignature:cartSignature(group.items),deliveryAddress:addressText(address),guestReceipt:token?undefined:receiptForCreatedOrder(order,checkoutPhone)});
+    // Start the payment status read while the durable order receipt is being saved.
+    const verificationPath='/api/payments/verification-status/'+encodeURIComponent(order.id);
+    void client.prefetchQuery({queryKey:['customer',user.id,verificationPath],queryFn:()=>request(verificationPath)});
+    await pendingPayment.save(user.id,{id:order.id,kind:'order',amount:Number(order.total),phase:'ready',createdAt:new Date().toISOString(),cartKey:group.key,cartSignature:cartSignature(group.items),cartReleased:true,deliveryAddress:addressText(address),...(freshFee.data.paymentAccessToken?{paymentAccessToken:freshFee.data.paymentAccessToken}:{}),guestReceipt:token?undefined:receiptForCreatedOrder(order,checkoutPhone)});
     await AsyncStorage.removeItem(attemptKey);
+    await removePrivateJson(secureAttemptKey);
     setUnresolved(false);
-    await client.invalidateQueries({ queryKey: ['customer'] });
+    // The durable receipt is saved above; unrelated refreshes must not delay payment.
+    client.setQueryData(['customer',user.id,'/api/orders/'+encodeURIComponent(order.id)],order);
+    // Mark order lists stale without refetching the entire mounted catalog/checkout.
+    for (const path of ['/api/orders','/api/user/orders','/api/orders/active']) {
+      void client.invalidateQueries({queryKey:['customer',user.id,path],refetchType:'none'}).catch(()=>{});
+    }
     if(Number(order.total)!==freshFee.data.bill.payablePaise/100&&!await confirm('Review your saved order','The saved order amount is '+currency(order.total)+'. Continue to payment for this order?'))return;
+    cart.clear(group.key,cartSignature(group.items));
     navigation.replace('Payment', { id: order.id, kind: 'order', amount: Number(order.total) });
   });
+  const completeRecovery=async(found:Order,attempt:OrderAttempt,legacy:boolean)=>{
+    const contact=await verificationContact([user.phone],()=>provisionalContact.read());
+    const guestReceipt=token?undefined:receiptForCreatedOrder(found,contact||'');
+    if(token&&!orderForCustomer(found,user))throw new Error('This order is unavailable for your account.');
+    const previous=await pendingPayment.read(user.id);
+    const prior=previous?.id===found.id&&previous.kind==='order'?previous:null;
+    const alreadyReleased=prior?.cartReleased===true;
+    const serverDestination=recoveredDestination(found),reported=prior?.phase==='reported'&&serverDestination==='Payment';
+    const destination=reported?'OrderDetails':serverDestination,submittedSignature=cartSignature(found.items);
+    const sameBasket=!!group&&group.key===attempt.cartKey&&cartSignature(group.items)===cartSignature(attempt.items);
+    if(!legacy&&!sameBasket&&!await confirm('Another checkout is saved','The previous order is '+currency(found.total)+'. Continue with that reference? Your current basket stays saved.'))return;
+    const phase:PendingPayment['phase']=reported?'reported':destination==='Payment'?(prior&&!['closed','backend_recorded'].includes(prior.phase)?prior.phase:'ready'):'closed';
+    if(!legacy&&destination==='Payment'&&attempt.amount!==undefined&&Number(found.total)!==attempt.amount&&!await confirm('Review your saved order','The saved order amount is '+currency(found.total)+'. Continue to payment for this order?'))return;
+    const saved:PendingPayment={...prior,...(attempt.paymentAccessToken?{paymentAccessToken:attempt.paymentAccessToken}:{}),id:found.id,kind:'order',amount:Number(found.total),phase,createdAt:found.createdAt,cartKey:attempt.cartKey,cartSignature:submittedSignature,cartReleased:true,deliveryAddress:found.address,guestReceipt};
+    await pendingPayment.save(user.id,saved);setSavedPayment(saved);
+    await AsyncStorage.removeItem(attemptKey);await removePrivateJson(secureAttemptKey);setUnresolved(false);setRecoveredOrders([]);
+    client.setQueryData(['customer',user.id,'/api/orders/'+encodeURIComponent(found.id)],found);
+    if(!legacy&&!alreadyReleased&&sameBasket)cart.clear(attempt.cartKey,cartSignature(attempt.items));
+    if(destination==='OrderDetails')navigation.replace('OrderDetails',{id:found.id});
+    else navigation.replace('Payment',{id:found.id,kind:'order',amount:Number(found.total)});
+  };
   const reconcile = () => run(async () => {
-    if(!token)throw new Error('This request is still unconfirmed. Contact RotiHai support before placing another order; your basket is saved.');
-    const raw = await AsyncStorage.getItem(attemptKey);
-    if (!raw) {setUnresolved(false);return;}
-    const attempt = JSON.parse(raw);
-    const orders = await request<Order[]>('/api/user/orders');
-    const signature = (items: Array<{id:string;variantId?:string;quantity:number}>) => items.map(i=>i.id+':'+(i.variantId||'')+':'+i.quantity).sort().join('|');
-    const matches = orders.filter(o => o.chefId+':'+o.categoryId === attempt.cartKey && Date.parse(o.createdAt) >= Date.parse(attempt.createdAt)-30000 && Array.isArray(o.items) && signature(o.items) === signature(attempt.items || []));
-    if (matches.length !== 1) throw new Error('We cannot uniquely identify this order yet. Check Your orders or contact support. Resubmission remains blocked to avoid a duplicate.');
-    const found = matches[0];
-    if (!await confirm('Is this your submitted order?', 'Order '+found.id+' · '+currency(found.total)+' · '+found.status+'. Confirm only if this matches the order you just placed.')) return;
-    const kept=cart.groups.find(g=>g.key===attempt.cartKey);
-    await pendingPayment.save(user.id,{id:found.id,kind:'order',amount:Number(found.total),phase:'ready',createdAt:found.createdAt,cartKey:attempt.cartKey,cartSignature:kept?cartSignature(kept.items):undefined,deliveryAddress:found.address});
-    await AsyncStorage.removeItem(attemptKey);
-    setUnresolved(false);
-    navigation.replace('Payment',{id:found.id,kind:'order',amount:Number(found.total)});
+    await requireConnection();
+    const attempt=await readAttempt();
+    if(!attempt){setUnresolved(false);return;}
+    const contact=await verificationContact([user.phone],()=>provisionalContact.read());
+    const result=validateAttemptRecovery(await request('/api/orders/recover-attempt',recoveryRequest(attempt,contact||'')));
+    if(!result.orders.length){
+      await AsyncStorage.removeItem(attemptKey);await removePrivateJson(secureAttemptKey);
+      setUnresolved(false);setRecoveredOrders([]);await fee.refetch();return;
+    }
+    if(result.legacy||result.orders.length>1){setRecoveredOrders(result.orders);return;}
+    await completeRecovery(result.orders[0],attempt,false);
+  });
+  const selectRecovered=(candidate:Order)=>run(async()=>{
+    const attempt=await readAttempt();if(!attempt)throw new Error('Your checkout changed. Please reopen it.');
+    const latest=await request<Order>('/api/orders/'+encodeURIComponent(candidate.id));
+    if(latest.id!==candidate.id)throw new Error('The order response could not be verified.');
+    await completeRecovery(latest,attempt,true);
   });
   if (!cart.ready) return <Loading />;
   if (!group) return <Page><Empty title="This basket is empty" /><Button title="View baskets" onPress={() => navigation.navigate('Cart')} /></Page>;
-  const checkoutDisabled=!preorderReady||fulfillment.mixed||!customerName.trim()||busy||!!rotiBlocked||(rotiCategory&&(rotiSettings.isPending||!!rotiSettings.error||!rotiSettings.data))||unresolved||!attemptReady||!draftReady||!address||!!validateAddress(address)||fee.isPending||!!fee.error||!payment.data||!walletSettings.data;
+  const checkoutDisabled=!preorderReady||fulfillment.mixed||!customerName.trim()||busy||!!rotiBlocked||(rotiCategory&&(rotiSettings.isPending||!!rotiSettings.error||!rotiSettings.data))||unresolved||!attemptReady||!draftReady||!address||!!validateAddress(address)||fee.isFetching||fee.isPending||!!fee.error||!payment.data||!walletSettings.data;
   return <KeyboardAvoidingView style={c.screen} behavior={Platform.OS==='ios'?'padding':undefined} keyboardVerticalOffset={96}>
     <ScrollView ref={scroll} onContentSizeChange={()=>{if(error)scroll.current?.scrollToEnd({animated:true});}} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={c.content}>
-      <View style={c.card}>
+      <View style={[c.card,c.addressCard]}>
         <View style={c.topRow}><View style={c.iconTile}><Icon name="pin" color={t.primary} size={20}/></View><View style={c.grow}><Text style={c.caption}>DELIVER TO</Text><Text style={c.sectionTitle}>{address?.building||'Choose delivery address'}</Text>{address&&address.locationConfirmed!==true&&<Text style={c.secondary}>Using your saved location · change to review its pin</Text>}</View><CheckoutLink title={address?'Change':'Add'} onPress={()=>navigation.navigate('Address')}/></View>
-        {address&&<Text style={c.address}>{[address.street,address.area,address.city,address.pincode].filter(Boolean).join(', ')}</Text>}
+        {address&&<Text style={c.address}>{[address.street,address.area,address.city,address.pincode].filter(Boolean).join(', ')}</Text>}{address?.landmark&&<Text style={c.addressHint}>Landmark · {address.landmark}</Text>}
         <View style={c.contactRow}><Icon name="account" size={15} color="#78808a"/><Text style={c.secondary}>{user.phone?'+91 '+user.phone:'Restoring your saved contact…'}</Text></View>
         {address&&!!validateAddress(address)&&<Text style={c.error}>{validateAddress(address)}</Text>}
       </View>
@@ -216,11 +270,12 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
         <View style={c.divider}/>
         {group.items.map((item,index)=>{
           const quotedItem=fee.data?.items?.find((q:any)=>q.id===item.id&&(q.variantId||null)===(item.variantId||null));
-          const quotedTotal=(quotedItem?.price??lineTotal(item)/item.quantity)*item.quantity;
+          const quotedTotal=quotedItem?.lineTotalPaise!=null?quotedItem.lineTotalPaise/100:(quotedItem?.price??lineTotal(item)/item.quantity)*item.quantity;
+          const offerLabel=offerQuantityLabel(quotedItem?.promotion);
           const originalTotal=(quotedItem?.originalPrice??item.price)*item.quantity;
           return <View key={item.key} style={[c.item,index>0&&c.itemDivider]}>
           {!!item.image&&<View style={c.foodImage}><Photo uri={item.image} height={48}/></View>}
-          <View style={c.grow}><Text style={c.itemName}>{item.name}</Text>{!!item.variantName&&<Text style={c.secondary}>{item.variantName}</Text>}{!!item.specialInstructions&&<Text style={c.note}>{item.specialInstructions}</Text>}</View>
+          <View style={c.grow}><Text style={c.itemName}>{item.name}</Text>{!!item.variantName&&<Text style={c.secondary}>{item.variantName}</Text>}{offerLabel&&<Text style={c.secondary}>{offerLabel}</Text>}{!!item.specialInstructions&&<Text style={c.note}>{item.specialInstructions}</Text>}</View>
           <View style={c.quantity}><Text style={c.quantityText}>× {item.quantity}</Text></View><View style={{alignItems:'flex-end',gap:4}}>{originalTotal>quotedTotal&&<Text style={[c.secondary,{textDecorationLine:'line-through'}]}>{currency(originalTotal)}</Text>}<Text style={c.itemPrice}>{currency(quotedTotal)}</Text></View>
         </View>;})}
         <Pressable accessibilityRole="button" accessibilityState={{expanded:showDetails}} onPress={()=>setShowDetails(v=>!v)} style={c.noteAction}><Icon name="orders" size={16} color="#78808a"/><Text style={[c.secondary,c.grow]}>{instructions||'Add delivery instructions or email'}</Text><Icon name={showDetails?'down':'chevron'} size={15} color="#78808a"/></Pressable>
@@ -250,14 +305,13 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
       </View>}
 
       <View style={c.card}>
-        <Pressable accessibilityRole="button" accessibilityState={{expanded:showCoupon}} onPress={()=>setShowCoupon(v=>!v)} style={c.actionRow}><View style={[c.iconTile,c.offerIcon]}><Text style={c.percent}>%</Text></View><View style={c.grow}><Text style={c.sectionTitle}>{applied?.subtotal===subtotal?applied.code+' applied':'Apply a coupon'}</Text><Text style={applied?.subtotal===subtotal?c.saving:c.secondary}>{applied?.subtotal===subtotal?'You save '+currency(applied.discountAmount):'Use your available offer code'}</Text></View><Icon name={showCoupon?'down':'chevron'} size={18} color="#78808a"/></Pressable>
-        {showCoupon&&<View style={c.expanded}><Field label="Coupon code" editable={!busy} value={coupon} onChangeText={value=>{setCoupon(value);setApplied(null);}} autoCapitalize="characters"/><Button title="Apply coupon" secondary disabled={busy||!coupon.trim()} onPress={()=>void run(async()=>{const result=await verifyCheckoutCoupon(request,coupon,subtotal);setCoupon(result.code);setApplied({...result,subtotal});setShowCoupon(false);})}/></View>}
-        {applied?.subtotal===subtotal&&<CheckoutLink title="Remove coupon" onPress={()=>{setCoupon('');setApplied(null);}}/>}
-        {(!token||referralEligibility.data?.eligible)&&<View style={c.walletRow}><Text style={c.sectionTitle}>Have an invite code?</Text><Field label="Referral code" value={referralInput} editable={!busy} autoCapitalize="characters" onChangeText={value=>{setReferralInput(value);setCheckedReferral(null);}}/><Button title="Apply referral code" secondary disabled={busy||!referralInput.trim()} onPress={()=>void run(async()=>setCheckedReferral(await verifyCheckoutReferral(request,referralInput,subtotal)))}/>{checkedReferral&&<Text style={c.secondary}>{checkedReferral.message}</Text>}</View>}
-        {token&&(bonus.data?.eligible||useBonus)&&<View style={c.walletRow}>
-          <Toggle title={useBonus&&bonusAmount>0?'Checkout bonus · '+currency(bonusAmount)+' applied':'Use eligible checkout bonus'} value={useBonus} disabled={busy||fee.isFetching||(!useBonus&&!bonus.data?.eligible)} onChange={setUseBonus}/>
-          <Text style={c.secondary}>{useBonus?(fee.isFetching?'Updating your bill…':bonusAmount>0?'Your bill includes the available bonus.':bonus.data?.reason||'No bonus is available on the current quote.'): 'Your available bonus will be checked when calculating your bill.'}</Text>
-        </View>}
+        <Pressable accessibilityRole="button" accessibilityState={{expanded:showCoupon}} onPress={()=>setShowCoupon(v=>!v)} style={c.actionRow}><View style={[c.iconTile,c.offerIcon]}><Text style={c.percent}>%</Text></View><View style={c.grow}><Text style={c.sectionTitle}>{!!applied?applied.code+' applied':'Apply a coupon'}</Text><Text style={!!applied?c.saving:c.secondary}>{!!applied?'You save '+currency(discount):'Use your available offer code'}</Text></View><Icon name={showCoupon?'down':'chevron'} size={18} color="#78808a"/></Pressable>
+        {showCoupon&&<View style={c.expanded}><Field label="Coupon code" editable={!busy} value={coupon} onChangeText={value=>{setCoupon(value);setApplied(null);}} autoCapitalize="characters"/><Button title="Apply coupon" secondary disabled={busy||!coupon.trim()} onPress={()=>void run(async()=>{const code=coupon.trim().toUpperCase();const quote=validateBillingQuote(await request('/api/checkout/quote',{...quoteInput,couponCode:code}));setCoupon(code);setApplied({code,discountAmount:quote.bill.discountPaise/100,subtotal});setShowCoupon(false);})}/></View>}
+        {fee.data?.promotionPolicy?.couponMessage&&<Text style={c.secondary}>{fee.data.promotionPolicy.couponMessage}</Text>}
+        {fee.data?.promotionPolicy?.bonusMessage&&<Text style={c.secondary}>{fee.data.promotionPolicy.bonusMessage}</Text>}
+        {!!applied&&<CheckoutLink title="Remove coupon" onPress={()=>{setCoupon('');setApplied(null);}}/>}
+        {(!token||referralEligibility.data?.eligible||!!referralInput)&&<View style={c.walletRow}><Text style={c.sectionTitle}>Have an invite code?</Text><Field label="Referral code" value={referralInput} editable={!busy} autoCapitalize="characters" onChangeText={value=>{setReferralInput(value);setCheckedReferral(null);}}/><Button title={token?'Apply referral code':'Verify mobile to use code'} secondary disabled={busy||!referralInput.trim()} onPress={()=>void run(async()=>{if(!token){await verifyCheckoutContact();return;}setCheckedReferral(await verifyCheckoutReferral(request,referralInput,subtotal));})}/>{checkedReferral&&<Text style={c.secondary}>{checkedReferral.message}</Text>}</View>}
+
         {token&&Number(wallet.data?.balance)>0&&<View style={c.walletRow}>
           <Toggle title={useWallet&&walletAmount>0?'Use wallet · '+currency(walletAmount)+' applied':'Use wallet credit'} value={useWallet} disabled={busy||fee.isFetching||(!useWallet&&(!quotedWallet||!quotedWallet.eligible))} onChange={setUseWallet}/>
           <Text style={c.secondary}>Wallet balance {currency(wallet.data?.balance)}{quotedWallet?' · Maximum '+currency(quotedWallet.maxUsagePerOrderPaise/100)+' per order':''}</Text>
@@ -267,21 +321,27 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
         </View>}
       </View>
 
-      <View style={c.billCard}>
-        <View style={c.billHeader}><View style={c.billHeading}><Icon name="orders" color={t.primary} size={20}/><Text style={c.sectionTitle}>Bill details</Text></View><Text style={c.billBrand}>ROTIHAI</Text></View>
-        <View style={c.billBody}>{productSavings>0&&<><BillLine label="Items before offers" value={currency(originalSubtotal)}/><BillLine label="Product discounts" value={'−'+currency(productSavings)} saving/></>}<BillLine label="Item total" value={currency(subtotal)}/><BillLine label={distance===null?"Delivery fee":`Delivery fee · ~${distance.toFixed(2)} km`} value={fee.isPending?'Calculating…':fee.error?'Unavailable':deliveryFee===0?'FREE':currency(deliveryFee)} saving={!fee.isPending&&!fee.error&&deliveryFee===0}/>
-          <BillLine label="Convenience fee" value={fee.isPending?'Calculating…':convenience>0?currency(convenience):'WAIVED'} saving={fee.isSuccess&&convenience===0}/>{!!feeExplanation&&<Text style={c.secondary}>{feeExplanation}</Text>}
-          {bonusAmount>0&&<BillLine label="Checkout bonus" value={'−'+currency(bonusAmount)} saving/>}
-          {discount>0&&<BillLine label="Coupon discount" value={'−'+currency(discount)} saving/>}
-          {walletAmount>0&&<BillLine label="Wallet credit" value={'−'+currency(walletAmount)} saving/>}
+      {fee.isSuccess ? <View style={{gap:8}}>
+        <CustomerBillCard rows={receiptChargeRows(fee.data.bill)} tax={fee.data.tax} total={fee.data.bill.payablePaise}/>
+        {productSavings>0&&<Text style={c.secondary}>Product discounts are included in the food subtotal.</Text>}
+        {!!feeExplanation&&<View testID="platform-fee-notice" style={c.feeNotice}><Text style={c.feeNoticeText}>{feeExplanation}</Text></View>}
+        {Number(fee.data.amountForFreeDelivery)>0&&<Text style={c.saving}>Add {currency(fee.data.amountForFreeDelivery)} in items for free delivery</Text>}
+      </View> : <View style={c.billCard} accessibilityLiveRegion="polite">
+        <View style={c.billBody}>
+          {address&&fee.isFetching&&<ActivityIndicator color={t.primary}/>}
+          {estimate ? <>
+            <Text style={c.sectionTitle}>Bill estimate</Text>
+            <Text style={c.secondary}>Food subtotal {currency(estimate.subtotalPaise/100)}</Text>
+            <Text style={c.secondary}>Delivery fee {currency(estimate.deliveryFeePaise/100)}</Text>
+            {estimate.platformFeePaise>0 && <Text style={c.secondary}>Platform fee {currency(estimate.platformFeePaise/100)}</Text>}
+            {estimate.discountPaise>0 && <Text style={c.secondary}>Discount −{currency(estimate.discountPaise/100)}</Text>}
+            {estimate.foodTax.additionalPaise>0 && <Text style={c.secondary}>Additional food GST {currency(estimate.foodTax.additionalPaise/100)}</Text>}
+            <Text style={c.secondary}>Final charges are pending. Refresh the bill before placing your order.</Text>
+          </> : <Text style={c.secondary}>{!address?'Add your delivery address to see the total.':fee.error?'Bill unavailable. Try again below.':'Getting your current bill…'}</Text>}
         </View>
-        {fee.isSuccess&&Number(fee.data.amountForFreeDelivery)>0&&<View style={c.billSaving}><Text style={c.saving}>Add {currency(fee.data.amountForFreeDelivery)} in items for free delivery</Text></View>}
-        {distance!==null&&<Text style={[c.secondary,{paddingHorizontal:18,paddingBottom:12}]}>Estimated kitchen-to-address distance used for delivery pricing.</Text>}
-        {discount>0&&<View style={c.billSaving}><Icon name="check" color={t.success} size={15}/><Text style={c.saving}>You saved {currency(discount)} with your coupon</Text></View>}
-        <View style={c.billTotalRow}><View style={{gap:3}}><Text style={c.billTotalLabel}>TOTAL TO PAY</Text><Text style={c.secondary}>{group.items.reduce((sum,item)=>sum+item.quantity,0)} items · delivery included</Text></View><Text style={c.billTotalAmount}>{fee.isSuccess?currency(total):fee.error?'Unavailable':'Calculating…'}</Text></View>
-      </View>
+      </View>}
 
-      {unresolved&&<View style={c.card}><Text style={c.sectionTitle}>Check your previous request</Text><Text style={c.secondary}>Your basket is saved. Confirm the earlier request before placing another order.</Text><Button title="Check order status" secondary disabled={busy} onPress={reconcile}/></View>}
+      {unresolved&&<View style={c.card}><Text style={c.sectionTitle}>Continue your saved checkout</Text><Text style={c.secondary}>{recoveredOrders.length?'Select the order to continue. Your current basket is kept.':'Your basket is saved. Continue to recover your checkout safely.'}</Text>{recoveredOrders.map(o=><Button key={o.id} title={'Continue order #'+o.id.slice(-8)+' · '+currency(o.total)} secondary disabled={busy} onPress={()=>void selectRecovered(o)}/>)}</View>}
       {savedPayment&&!['backend_recorded','closed'].includes(savedPayment.phase)&&<View style={c.card}><Text style={c.sectionTitle}>Continue your existing payment</Text><Text style={c.secondary}>Your order is already saved. Continue with the same reference.</Text><Button title="Resume payment" secondary onPress={()=>navigation.navigate('Payment',{id:savedPayment.id,kind:savedPayment.kind,amount:savedPayment.amount})}/></View>}
       {rotiBlocked&&<View style={c.card}><Text style={c.sectionTitle}>Ordering window</Text><Text style={c.secondary}>{rotiSettings.data?.blockMessage}</Text></View>}
       <ErrorView error={error||(fulfillment.mixed?'Instant and preorder-only items need separate checkouts. Please update your cart.':null)||fee.error||payment.error||walletSettings.error||(rotiCategory?rotiSettings.error:null)} retry={()=>{void fee.refetch();void payment.refetch();}}/>
@@ -289,8 +349,8 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
     </ScrollView>
     <View style={[c.footer,{paddingBottom:Math.max(insets.bottom,12)}]}>
       <View style={c.paymentRow}><View style={c.upiBadge}><Text style={c.upiText}>UPI</Text></View><Text style={c.paymentText}>GPay, UPI apps or QR</Text><Icon name="check" color={t.success} size={16}/></View>
-      <View style={c.footerRow}><View style={c.footerAmount}><Text style={c.total}>{fee.isSuccess?currency(total):fee.error?'Unavailable':'Calculating…'}</Text><Text style={c.secondary}>TOTAL TO PAY</Text></View>
-        <Pressable accessibilityRole="button" accessibilityLabel={busy?'Placing order':'Place order · '+currency(total)} accessibilityState={{disabled:checkoutDisabled}} disabled={checkoutDisabled} onPress={()=>void placeOrder()} style={({pressed})=>[c.placeButton,(checkoutDisabled||pressed)&&{opacity:.5}]}>{busy?<ActivityIndicator color="#fff"/>:<><Text style={c.placeText}>Place order</Text><Icon name="arrow" color="#fff" size={19}/></>}</Pressable>
+      <View style={c.footerRow}><View style={c.footerAmount}><Text style={c.total}>{estimate ? "Pending" : fee.isSuccess?currency(total):fee.error?'Unavailable':'—'}</Text><Text style={c.secondary}>TOTAL TO PAY</Text></View>
+        <Pressable accessibilityRole="button" accessibilityLabel={busy?'Please wait':unresolved?'Continue to payment':'Place order · '+currency(total)} accessibilityState={{disabled:busy||!attemptReady||(!unresolved&&checkoutDisabled)}} disabled={busy||!attemptReady||(!unresolved&&checkoutDisabled)} onPress={()=>void (unresolved?reconcile():placeOrder())} style={({pressed})=>[c.placeButton,((busy||!attemptReady||(!unresolved&&checkoutDisabled))||pressed)&&{opacity:.5}]}>{busy?<><ActivityIndicator color="#fff"/><Text style={c.placeText}>Please wait…</Text></>:<><Text style={c.placeText}>{unresolved?'Continue to payment':'Place order'}</Text><Icon name="arrow" color="#fff" size={19}/></>}</Pressable>
       </View>
     </View>
   </KeyboardAvoidingView>;
@@ -305,15 +365,15 @@ const c=StyleSheet.create({
  scheduleTitle:{fontFamily:t.semibold,fontSize:13,lineHeight:20,color:t.ink},scheduleRadio:{width:20,height:20,borderWidth:1.5,borderColor:'#c9b9a5',borderRadius:10,alignItems:'center',justifyContent:'center'},scheduleRadioSelected:{borderColor:t.primary},scheduleRadioDot:{height:9,width:9,borderRadius:5,backgroundColor:t.primary},
  schedulePicker:{gap:10,paddingTop:5},scheduleLabel:{fontFamily:t.semibold,fontSize:11,color:'#80694e',marginTop:4},scheduleDays:{flexDirection:'row',gap:9},scheduleDay:{flex:1,padding:12,gap:3,minHeight:65,borderRadius:12,borderWidth:1,borderColor:'#eadfd1',backgroundColor:'#fff'},scheduleHint:{flexDirection:'row',gap:8,alignItems:'center',paddingTop:7},
 
- screen:{flex:1,backgroundColor:'#fbf5ec'},content:{padding:16,gap:14,paddingBottom:22},
- card:{backgroundColor:'#fffdf9',borderRadius:20,padding:16,gap:12,borderWidth:1,borderColor:'#efe5d9'},
+ addressCard:{backgroundColor:'#fff3e2',borderColor:'#ecd3b3'},addressHint:{fontFamily:t.font,fontSize:11,lineHeight:17,color:t.muted},screen:{flex:1,backgroundColor:t.bg},content:{padding:14,gap:12,paddingBottom:18},
+ card:{backgroundColor:'#fffdf9',borderRadius:16,padding:13,gap:9,borderWidth:1,borderColor:'#efe5d9'},
  topRow:{flexDirection:'row',alignItems:'center',gap:10},grow:{flex:1,gap:3},
  iconTile:{width:36,height:36,borderRadius:12,backgroundColor:'#fff2e8',alignItems:'center',justifyContent:'center'},
  caption:{fontFamily:t.semibold,fontSize:10,lineHeight:15,letterSpacing:1.2,color:'#7b818b'},
  sectionTitle:{fontFamily:t.bold,fontSize:15,lineHeight:22,color:'#22262e',letterSpacing:-.25},
  kitchen:{fontFamily:t.bold,fontSize:18,lineHeight:25,color:'#22262e',letterSpacing:-.5},
- address:{fontFamily:t.font,fontSize:13,lineHeight:21,color:'#6f6b65',paddingLeft:46},
- contactRow:{flexDirection:'row',alignItems:'center',gap:7,paddingLeft:46},
+ address:{fontFamily:t.font,fontSize:13,lineHeight:21,color:t.ink},
+ contactRow:{flexDirection:'row',alignItems:'center',gap:7},
  secondary:{fontFamily:t.font,fontSize:12,lineHeight:19,color:'#737985'},
  error:{fontFamily:t.medium,fontSize:12,color:t.danger,lineHeight:19},
  divider:{height:1,backgroundColor:'#f0f1f3',marginVertical:2},
@@ -339,18 +399,20 @@ const c=StyleSheet.create({
  total:{fontFamily:t.bold,fontSize:19,lineHeight:26,color:'#22262e',letterSpacing:-.4},
  reviewNote:{fontFamily:t.font,fontSize:11,lineHeight:18,color:'#8a909a',textAlign:'center',paddingHorizontal:12},
  billCard:{borderRadius:20,overflow:'hidden',borderWidth:1,borderColor:'#e9d8bf',backgroundColor:'#fffdf8'},
- billHeader:{paddingHorizontal:17,paddingVertical:15,backgroundColor:'#fff1db',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
+ billHeader:{paddingHorizontal:14,paddingVertical:12,backgroundColor:'#fff1db',flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
  billHeading:{flexDirection:'row',alignItems:'center',gap:9},
  billBrand:{fontFamily:t.bold,fontSize:9,letterSpacing:1.2,color:'#9a7547'},
- billBody:{padding:18,gap:13},
+ billBody:{padding:14,gap:9},
+ feeNotice:{paddingLeft:8,borderLeftWidth:2,borderLeftColor:'#d6a163',marginTop:1},
+ feeNoticeText:{fontFamily:t.medium,fontSize:12,lineHeight:19,color:'#96602f'},
  billSaving:{flexDirection:'row',gap:7,alignItems:'center',paddingHorizontal:18,paddingBottom:14},
- billTotalRow:{borderTopWidth:1,borderStyle:'dashed',borderColor:'#e1cba9',backgroundColor:'#fff7eb',padding:18,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
+ billTotalRow:{borderTopWidth:1,borderStyle:'dashed',borderColor:'#e1cba9',backgroundColor:'#fff7eb',padding:14,flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12},
  billTotalLabel:{fontFamily:t.bold,fontSize:11,lineHeight:18,letterSpacing:.9,color:'#8e6132'},
- billTotalAmount:{fontFamily:t.bold,fontSize:25,lineHeight:32,letterSpacing:-.7,color:'#704521'},
- footer:{paddingTop:12,paddingHorizontal:18,backgroundColor:'#fffaf3',borderTopWidth:1,borderTopColor:'#ebdfcf',gap:12},
+ billTotalAmount:{fontFamily:t.bold,fontSize:21,lineHeight:28,letterSpacing:-.7,color:'#704521'},
+ footer:{paddingTop:9,paddingHorizontal:18,backgroundColor:'#fffaf3',borderTopWidth:1,borderTopColor:'#ebdfcf',gap:8},
  paymentRow:{flexDirection:'row',alignItems:'center',gap:8},upiBadge:{borderRadius:5,backgroundColor:'#edf5ef',paddingHorizontal:7,paddingVertical:4},
  upiText:{fontFamily:t.bold,fontSize:10,color:t.success},paymentText:{fontFamily:t.medium,fontSize:12,color:'#555e68',flex:1},
  footerRow:{flexDirection:'row',alignItems:'center',gap:14},footerAmount:{gap:2,minWidth:96,flexShrink:1},
- placeButton:{flex:1,minHeight:54,borderRadius:14,backgroundColor:t.primary,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:12,paddingHorizontal:16},
+ placeButton:{flex:1,minHeight:48,borderRadius:14,backgroundColor:t.primary,alignItems:'center',justifyContent:'center',flexDirection:'row',gap:12,paddingHorizontal:16},
  placeText:{fontFamily:t.bold,fontSize:15,color:'#fff'},
 });

@@ -1,3 +1,5 @@
+import {refreshCustomerOrder} from '../notifications/refreshCustomerOrder';
+import {useCustomerNotices} from '../notifications/useCustomerNotices';
 import {assertAddressSaved} from '../location/addressRules';
 import {validatedApiOrigin} from '../api/apiBase';
 import {useDeliveryArea} from '../location/DeliveryAreaProvider';
@@ -14,7 +16,7 @@ import { ApiError, customerApi } from '../api/customerApi';
 import type { User, Notice, Address } from '../api/models';
 import { ErrorView, Loading, Page, Button } from '../../presentation/user/components/UI';
 
-type Context = { deliveryAddress:Address|null; saveDeliveryAddress:(address:Address)=>Promise<void>; login: (destination?: any) => void; user: User; token: string; request: <T>(path: string, body?: unknown, method?: string, headers?: Record<string,string>) => Promise<T>; logout: () => void; notices: Notice[]; markRead: (id?:string) => void; clearNotices: () => void };
+type Context = { deliveryAddress:Address|null; saveDeliveryAddress:(address:Address)=>Promise<void>; login: (destination?: any) => void; user: User; token: string; request: <T>(path: string, body?: unknown, method?: string, headers?: Record<string,string>) => Promise<T>; logout: () => void; notices: Notice[]; markRead: (id?:string) => void; clearNotices: () => void; syncNotices:()=>Promise<void> };
 const CustomerContext = createContext<Context | null>(null);
 export function CustomerProvider({ token, onLogout, onLogin, children }: React.PropsWithChildren<{ token: string; onLogin: (destination?: any, contactPhone?:string) => void; onLogout: () => void }>) {
   const client = useQueryClient();
@@ -26,18 +28,8 @@ export function CustomerProvider({ token, onLogout, onLogin, children }: React.P
   const online=useConnectivity();
   const [localProfile,setLocalProfile]=useState<{token:string;user:User}|null>(null);
   useEffect(()=>{let alive=true;if(token)void cachedProfile(token).then(p=>{if(alive)setLocalProfile(p?{token,user:p}:null);});else setLocalProfile(null);return()=>{alive=false;};},[token]);
-  const [notices, setNotices] = useState<Notice[]>([]);
   const userId = profile.data?.id || (token&&localProfile?.token===token?localProfile.user.id:undefined);
-  useEffect(() => {
-    setNotices([]);
-    if (!userId) return;
-    let active = true;
-    void AsyncStorage.getItem('notices:' + userId).then(value => {
-      if (!active || !value) return;
-      try { const data = JSON.parse(value); if (Array.isArray(data)) setNotices(data.slice(0, 100)); } catch {}
-    });
-    return () => { active = false; };
-  }, [userId]);
+  const {notices,markRead,clearNotices,appendNotice,syncNotices}=useCustomerNotices(userId,request);
   useEffect(() => {
     if (!userId || (__DEV__&&process.env.EXPO_PUBLIC_UI_REVIEW==='1')) return;
     let base: string;
@@ -48,24 +40,26 @@ export function CustomerProvider({ token, onLogout, onLogin, children }: React.P
     let delay = 1000;
     const connect = () => {
       if (stopped || AppState.currentState !== 'active') return;
-      socket = new WebSocket(base.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws?type=browser&userId=' + encodeURIComponent(userId));
-      socket.onopen = () => { delay = 1000; void client.invalidateQueries({ queryKey: ['customer'] }); };
+      socket = new WebSocket(base.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws?type=browser&userId=' + encodeURIComponent(userId) + '&token=' + encodeURIComponent(token));
+      socket.onopen = () => { delay = 1000; void syncNotices(); void client.invalidateQueries({ queryKey: ['customer'] }); };
       socket.onmessage = e => {
         try {
           const event = JSON.parse(e.data);
           if (!event || typeof event.type !== 'string') return;
-          void client.invalidateQueries({ queryKey: ['customer'] });
           const data = event.data || {};
+          if (event.type === 'order_update' || event.type === 'new_order') {
+            if(data.userId!==userId)return;
+            void refreshCustomerOrder(client,userId,{userId:data.userId,orderId:data.id}).catch(()=>{});
+            void syncNotices();
+            return;
+          }
+          void client.invalidateQueries({queryKey:['customer']});
           // Persist account-specific events only, never other customers' order data.
-          if (data.userId !== userId) return;
+          if(data.userId!==userId)return;
+          if(event.type.includes('order')){void syncNotices();return;}
           const title = event.type.replace(/_/g, ' ');
-          const id = String(data.id || data.orderId || title) + ':' + String(data.status || data.amount || '');
-          setNotices(previous => {
-            if (previous.some(n => n.id === id)) return previous;
-            const next = [{ id, title, message: String(data.message || data.status || title), createdAt: new Date().toISOString(), read: false, orderId: event.type.includes('order') ? String(data.orderId || data.id || '') : undefined }, ...previous].slice(0, 100);
-            void AsyncStorage.setItem('notices:' + userId, JSON.stringify(next)).catch(() => {});
-            return next;
-          });
+          const id = String(data.id || data.orderId || title) + ':' + String(data.status || data.amount || '')+':'+String(data.paymentStatus||'');
+          appendNotice({id,title,message:String(data.message||data.status||title),createdAt:new Date().toISOString(),read:false});
         } catch {}
       };
       socket.onclose = () => { if (!stopped) { timer = setTimeout(connect, delay); delay = Math.min(delay * 2, 30000); } };
@@ -78,13 +72,7 @@ export function CustomerProvider({ token, onLogout, onLogin, children }: React.P
       else { if (socket) { socket.onclose = null; socket.close(); } }
     });
     return () => { stopped = true; if (timer) clearTimeout(timer); socket?.close(); appState.remove(); };
-  }, [userId, client]);
-  const markRead = useCallback((id?:string) => setNotices(previous => {
-    const next = previous.map(n => !id||n.id===id?{ ...n, read: true }:n);
-    if (userId) void AsyncStorage.setItem('notices:' + userId, JSON.stringify(next)).catch(() => {});
-    return next;
-  }), [userId]);
-  const clearNotices=useCallback(()=>{setNotices([]);if(userId)void AsyncStorage.removeItem('notices:'+userId).catch(()=>{});},[userId]);
+  }, [userId, client, token,appendNotice,syncNotices]);
   const profileCached=useSyncExternalStore(subscribeCacheDelivery,()=>isCachedDelivery('/api/user/profile',userId));
   const resolvedProfile=profile.data||(localProfile?.token===token?localProfile.user:null);
   const [contact,setContact]=useState(''),[contactName,setContactName]=useState('');
@@ -97,7 +85,7 @@ export function CustomerProvider({ token, onLogout, onLogin, children }: React.P
   const candidateAddress=owner&&localAddress?.owner===owner&&localAddress.address?localAddress.address:readAddress(resolvedProfile||guest);
   const deliveryAddress=candidateAddress&&selectedDelivery.area?.pincode===candidateAddress.pincode?candidateAddress:null;
   const saveDeliveryAddress=async(address:Address)=>{if(!owner)throw new Error('Your delivery details are still loading.');if(token){const saved=await request<User>('/api/user/profile',{latitude:address.latitude,longitude:address.longitude,defaultDeliveryAddress:address},'PUT');assertAddressSaved(saved,address,owner);client.setQueryData(['customer',token,'/api/user/profile'],saved);}await checkoutAddress.save(owner,address);setLocalAddress({owner,address});if(token)await client.invalidateQueries({queryKey:['customer']});};
-  const value = {deliveryAddress,saveDeliveryAddress,user: token ? resolvedProfile! : guest, token, request, logout:onLogout, notices, markRead, clearNotices, login:(destination?:any)=>onLogin(destination,(token?resolvedProfile?.phone:contact)||undefined)};
+  const value = {deliveryAddress,saveDeliveryAddress,user: token ? resolvedProfile! : guest, token, request, logout:onLogout, notices, markRead, clearNotices, syncNotices, login:(destination?:any)=>onLogin(destination,(token?resolvedProfile?.phone:contact)||undefined)};
   if(owner&&localAddress?.owner!==owner)return <Loading/>;
   if (token && profile.isPending && !resolvedProfile) return <Loading/>;
   if (token && !resolvedProfile) return <Page><ErrorView error={profile.error} retry={()=>void profile.refetch()}/><Button title="Continue browsing" onPress={onLogout}/></Page>;

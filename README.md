@@ -2,7 +2,7 @@
 
 This Expo / React Native application lets customers discover kitchens in a delivery area, build a basket, pay against a server quote, and track ordinary orders or subscriptions. The shared RotiHai API owns catalogue availability, checkout totals, payment verification, order status and issued financial documents.
 
-> The feature inventory below comes from the December 2026 development audit. The checked-in app on main predates parts of that snapshot, including the Cashfree native SDK and callback tests. Use the checked-in package and Expo configuration for builds from main. The detailed screen and API guide is linked to the development documentation commit.
+> The feature inventory below comes from the December 2026 development audit. This integration includes the Cashfree sandbox SDK and callback tests. Use the checked-in package and Expo configuration for builds from main. The detailed screen and API guide is linked to the development documentation commit.
 
 ## Current implementation status
 
@@ -12,7 +12,7 @@ This Expo / React Native application lets customers discover kitchens in a deliv
 | Home, categories, kitchen and size discovery | Implemented in Discovery and Catalog screens. | Area, product/category, stock and offer data. Source and customer-flow tests. |
 | Cart, instructions, address and checkout | Implemented. Distinct baskets by kitchen/category, option and quantity checks, saved address and pin review, offer and schedule checks. | Current server quote accepted before order creation. Source, quote and cart tests. |
 | Delivery, GST, wallet and promotions | Implemented client presentation of authoritative fields. GST depends on approved backend configuration. | No client tax calculation. Customer-flow tests cover included/added GST, stale quotes and wallet arithmetic. |
-| Ordinary payments and recovery | Implemented. Legacy payment flow. Native Cashfree sandbox is documented from the development snapshot. | Saved backend order and verified receipt. Cashfree callbacks request reconciliation. Historical arm64 APK contained Cashfree SDK; provider payment unverified on device. |
+| Ordinary payments and recovery | Includes native Cashfree sandbox and server reconciliation. | Saved backend order and verified receipt. Cashfree callbacks request reconciliation. Historical arm64 APK contained Cashfree SDK; provider payment unverified on device. |
 | History, tracking, invoices and refunds | Implemented reads and conditional actions. Issued invoices/refund evidence require server visibility. | Order ownership, status and document APIs. Current documentation run used tests, not provider or device transactions. |
 | Subscription plans and custom requests | Implemented browsing, enrollment, status/schedule and supported lifecycle actions. | Server plans, slots, payable and schedule. Tests cover slot handling and draft/recovery rules. |
 | Profile, wallet, referrals and notices | Implemented. Authenticated summaries, profile edits and notice controls. | Account/profile API and permissions; test coverage varies by feature. |
@@ -37,8 +37,8 @@ This Expo / React Native application lets customers discover kitchens in a deliv
 | react-native-webview | ^14.0.1 |
 | expo-notifications | ^58.1.9 |
 | expo-speech-recognition | ^58.0.1 |
-| react-native-cashfree-pg-sdk (development snapshot) | 2.5.1 |
-| cashfree-pg-api-contract (development snapshot) | 2.2.0 |
+| react-native-cashfree-pg-sdk | 2.5.1 |
+| cashfree-pg-api-contract | 2.2.0 |
 | @playwright/test | ^1.65.1 |
 
 The HTTP layer uses native fetch. TypeScript extends Expo's strict base and tests use Node's test runner. Android uses the generated Expo native project and Gradle wrapper when present. [Package configuration](package.json) · [Expo configuration](app.json) · [TypeScript configuration](tsconfig.json)
@@ -102,3 +102,21 @@ Verification date **2026-12-08 IST**. The audit covered the local development wo
 - Cross-checked 23 registered routes, screen source references, API endpoints and 17 declared dependency versions against this checkout. All 30 relative links in the changed Markdown resolved. Checked the 14 Mermaid edges for the flowchart syntax used here.
 - Matched the documented npm commands to package scripts. The testing section records the commands exercised. Build and startup instructions were checked against source and configuration.
 - Reviewed the new documentation for credentials and personal information.
+
+## RH-1 engineering workflow
+
+See [developer onboarding](CONTRIBUTING.md) and [security reporting](SECURITY.md). Only reviewed QA changes may be promoted.
+
+## Customer integration verification
+
+The QA app requests the configured customer OTP channel before sending a code. SMS fallback requires an eligible WhatsApp challenge and server permission. Guest data remains separate until successful verification. Test a fresh sign-in and a restored account before release.
+
+Check cart estimates, saved instructions, the expandable GST breakdown, invoice visibility and refunds against the server quote. A partial estimate cannot authorize payment. Test notifications, address selection and Cashfree sandbox callbacks on a native device before rollout.
+
+QA runtime `qa-customer-native-2` requires a new binary for native dependencies and icon changes. Do not send this bundle to runtime 1. For rollback use the prior QA binary and its compatible update, or revert the reviewed integration through a PR. No backend migration is included.
+
+## QA Android updates
+
+The QA build profile selects the qa channel and the preview environment. New QA binaries use Expo Updates with an explicit QA runtime version and an embedded bundle for offline launch. Increment the native runtime identifier and its assertion before any change to native dependencies, config plugins or Android resources. Earlier APKs with updates disabled require a new installation. Keep the QA API, web and socket origins from the build profile when exporting a compatible update. Never publish an update from another environment.
+
+Before building for notifications, set QA_GOOGLE_SERVICES_FILE to the private Firebase client file matching the exact Android application ID. Confirm the Expo project's Android FCM credentials and backend push configuration separately. The configuration check is `node tests/qa-identity.cjs`. It does not test notification delivery.

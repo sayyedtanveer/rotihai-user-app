@@ -7,5 +7,5 @@ module.exports=config=>{
  for(const scheme of ['upi','tez'])if(!queries.intent.some(i=>i.data?.some(d=>d.$?.['android:scheme']===scheme)))queries.intent.push({action:[{$:{'android:name':'android.intent.action.VIEW'}}],category:[{$:{'android:name':'android.intent.category.BROWSABLE'}}],data:[{$:{'android:scheme':scheme}}]});
  return mod;
  });
- return withInfoPlist(config,mod=>{mod.modResults.LSApplicationQueriesSchemes=[...new Set([...(mod.modResults.LSApplicationQueriesSchemes||[]),'gpay','tez','upi'])];return mod;});
+ return withInfoPlist(config,mod=>{mod.modResults.LSApplicationQueriesSchemes=[...new Set([...(mod.modResults.LSApplicationQueriesSchemes||[]),'gpay','tez','upi','amazonpay','credpay','bhim','paytmmp','phonepe','navipay','mobikwik','myairtel','popclubapp','super','kiwi','simplypayupi','whatsapp'])];return mod;});
 };

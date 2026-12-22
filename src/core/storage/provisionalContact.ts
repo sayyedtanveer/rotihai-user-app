@@ -1,6 +1,7 @@
+import {sharedUsbTestMode} from '../api/apiBase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {normalizeProvisionalPhone} from '../../application/user/auth/entryRules';
-const KEY='rotihai.provisional-contact';
+const KEY=sharedUsbTestMode?'usb-pilot.rotihai.provisional-contact':'rotihai.provisional-contact';
 export const provisionalContact={
  async read(){try{const raw=await AsyncStorage.getItem(KEY);return raw?normalizeProvisionalPhone(JSON.parse(raw).phone):null;}catch{return null;}},
  async readName(){try{const raw=await AsyncStorage.getItem(KEY);return raw?String(JSON.parse(raw).name||''):'';}catch{return '';}},

@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "cases": 1440,
+  "baseUniqueDishes": 30,
+  "compositions": 7,
+  "caseSha256": "c4500d6bc85c93613a0914337b5bd8411712af100da731f3cd8d6db23c18bb41",
+  "databaseIntegration": "NOT TESTED",
+  "testApi": "fixture-only in-memory projection; live backend/database ingestion NOT TESTED",
+  "freezePolicy": "Frozen before baseline or candidate engine execution; further gold changes require a separately versioned errata record, never overwrite labels to improve score.",
+  "authoredAt": "2026-11-28",
+  "sourceSha256": {
+    "catalog.cjs": "b7ec27ab1863d727c180e2ae655515bca54b51a8f65c22440350807e755bbff6",
+    "generate.cjs": "5f1b994e1a4c587d1cc30e278331cf8930984abe0d394e4a75ba25c74f2046a9",
+    "validate.cjs": "924b536fba7c0af4e185328a66d37d6c6e8b20f46188ecd7007f7abcbd694a70"
+  },
+  "repositorySourceSha256": {
+    "catalog.cjs": "b7ec27ab1863d727c180e2ae655515bca54b51a8f65c22440350807e755bbff6",
+    "generate.cjs": "dde0358a34206290ea9bb0f5126483898db08b95a9c7a205e7333c839973b86b",
+    "validate.cjs": "6ceaec88cd8907f6bd5ea5bdee40833046e4b4413b702d78a371b7ff0004e92f"
+  },
+  "catalogSha256": {
+    "catalog-base.json": "4eb6b713eb1935105f26344a42e9a6f4c475c5b205ff4ddb1f5f1ef39d807f42",
+    "catalog-catalog-shift.json": "4a9253d5314f74cfaf36bbece99f1059a61e70cbf4d14f2eb3e9870046c4f4ca",
+    "catalog-duplicate-offerings.json": "391fae481c10c54382378a60dc04a9a218b3552e7c8404b89b110f13f12687ed",
+    "catalog-inactive-variants.json": "e1aaba39dcd57428255260e1b1158b27239533ed83c7bb6742c329a1e45d0e2b",
+    "catalog-null-optional.json": "5ed48a08276c0b41d655903bef1143e6bba375ba014f6742bc67d887cd30c754",
+    "catalog-partial-catalog.json": "86900e3c3b6831d69cebc3f6b5515813ebb5275eebc8f9b6d58c9afed194ecba",
+    "catalog-variant-metadata-missing.json": "7cf5d305e776011c8a877e11c7647f367372ff3d9fa8c18eb866bdeebafbae3b"
+  }
+}

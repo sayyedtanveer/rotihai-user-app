@@ -139,7 +139,7 @@ test('billing distance follows admin estimate and rejects missing distances',()=
  assert.equal(rules.billingDistance(2,{enableRoadDistanceMultiplier:false}),2);
  assert.equal(rules.billingDistance(2,{}),3);assert.equal(rules.billingDistance(null,{}),null);assert.equal(rules.billingDistance(-1,{}),null);
 });
-test('convenience fee tiers follow admin settings at boundaries',()=>{
+test('Platform Fee tiers follow admin settings at boundaries',()=>{
  const c={platformFeeEnabled:true,platformFeeBelow100:12,platformFeeBelow200:7,platformFeeAbove200:4,platformFeeWaiverThreshold:300};
  assert.equal(rules.platformFee(99,c),12);assert.equal(rules.platformFee(100,c),7);assert.equal(rules.platformFee(200,c),4);assert.equal(rules.platformFee(300,c),0);assert.equal(rules.platformFee(50,{...c,platformFeeEnabled:false}),0);
 });
@@ -222,4 +222,54 @@ test('subscription pause supports an omitted resume date without inventing a fut
  assert.deepEqual(subscriptionPauseRequest('2026-11-20','','2026-11-19'),{pauseStartDate:'2026-11-20'});
  assert.deepEqual(subscriptionPauseRequest('2026-11-20','2026-11-22','2026-11-19'),{pauseStartDate:'2026-11-20',pauseResumeDate:'2026-11-22'});
  for(const [start,resume] of [['2026-11-18',''],['2026-02-30',''],['2026-11-20','2026-11-20'],['2026-11-20','invalid']])assert.throws(()=>subscriptionPauseRequest(start,resume,'2026-11-19'),/valid pause date/);
+});
+
+test('mobile basket splits ₹1 and ₹5 tiers across sizes of the same product',()=>{
+ for (const [promotionalPrice, expected] of [[1,35],[5,55]]) {
+  const offer={id:'offer',promotionalPrice,maxDiscountedQuantity:5,maxOrderQuantity:10};
+  const lines=rules.cartLinePrices([{...item, key:'p:a', quantity:4, offer},{...item,key:'p:b',quantity:4,offer}]);
+  assert.equal(lines.reduce((sum,line)=>sum+line.total,0),expected);
+  assert.equal(lines[1].label, '1 × ₹'+promotionalPrice+' + 3 × ₹10');
+  assert.throws(()=>rules.assertCanAdd([{...item,quantity:8,offer}],{...item,key:'p:b',quantity:3,offer}));
+ }
+});
+test('checkout requires review of a changed promotion even at the same payable total',()=>{
+ const {assertReviewedBill}=load('src/application/user/cart/billingQuote.ts');
+ const quote={bill:{payablePaise:3500},distance:{billingDistanceKm:2},items:[{promotion:{offerId:'a'}}]};
+ assert.throws(()=>assertReviewedBill(quote,{...quote,items:[{promotion:{offerId:'b'}}]}),/bill changed/);
+});
+
+test('discount allowance of five leaves the sixth unit available at its regular price', () => {
+  const offer = { promotionalPrice: 5, maxDiscountedQuantity: 5 };
+  const line = { ...item, price: 11, quantity: 5, offer };
+  assert.doesNotThrow(() => rules.assertCanAdd([line], { ...line, quantity: 1 }));
+  assert.equal(rules.lineTotal({ ...line, quantity: 6 }), 36);
+  assert.throws(() => rules.assertCanAdd([line], { ...line, quantity: 1, offer: { ...offer, maxOrderQuantity: 5 } }), /limit of 5 per order/);
+});
+test('made-to-order products accept zero physical stock while tracked products and caps stay enforced', () => {
+  const zero = { ...item, stockQuantity: 0, quantity: 6 };
+  assert.throws(() => rules.assertCanAdd([], zero), /Only 0 available/);
+  const madeToOrder = { ...zero, madeToOrder: true, offer: { promotionalPrice: 5, maxDiscountedQuantity: 5 } };
+  assert.doesNotThrow(() => rules.assertCanAdd([], madeToOrder));
+  assert.equal(rules.lineTotal(madeToOrder), 35);
+  assert.throws(() => rules.assertCanAdd([], { ...madeToOrder, offer: { ...madeToOrder.offer, maxOrderQuantity: 5 } }), /limit of 5/);
+  assert.throws(() => validateFreshItem(madeToOrder, { ...product, madeToOrder: true, isAvailable: false }, null));
+});
+
+const gstLine={charge:'food',gstPaise:1000,cgstPaise:500,sgstPaise:500,utgstPaise:0,igstPaise:0,inclusive:false};
+const gst={version:1,gstPaise:1000,additionalPaise:1000,includedPaise:0,lines:[gstLine]};
+test('exclusive and included tax reconcile only with the reviewed server amounts',()=>{
+ const quoted={...fixtureQuote,bill:{...fixtureQuote.bill,gstAdditionalPaise:1000,payablePaise:17400},tax:gst};
+ assert.equal(quoteRules.validateBillingQuote(quoted).bill.payablePaise,17400);
+ assert.throws(()=>quoteRules.validateBillingQuote({...fixtureQuote,tax:gst}));
+ assert.throws(()=>quoteRules.validateBillingQuote({...quoted,tax:{...gst,lines:[{...gstLine,cgstPaise:0}]}}));
+ const inclusive={...fixtureQuote,tax:{...gst,additionalPaise:0,includedPaise:1000,lines:[{...gstLine,inclusive:true}]}};
+ assert.equal(quoteRules.validateBillingQuote(inclusive).bill.payablePaise,16400);
+ assert.throws(()=>quoteRules.assertReviewedBill(inclusive,fixtureQuote));
+});
+test('409 fee estimate cannot become the payable quote',()=>{
+ const estimate={subtotalPaise:20000,deliveryFeePaise:3000,discountPaise:0,platformFeePaise:0,foodTax:gst};
+ assert.ok(quoteRules.feeEstimate({estimate,status:409,code:'GST_CONFIGURATION_REQUIRED'}));
+ assert.equal(quoteRules.feeEstimate({estimate,status:500}),undefined);
+ assert.throws(()=>quoteRules.validateBillingQuote({...fixtureQuote,estimate}));
 });
