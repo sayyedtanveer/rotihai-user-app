@@ -223,3 +223,21 @@ test('subscription pause supports an omitted resume date without inventing a fut
  assert.deepEqual(subscriptionPauseRequest('2026-11-20','2026-11-22','2026-11-19'),{pauseStartDate:'2026-11-20',pauseResumeDate:'2026-11-22'});
  for(const [start,resume] of [['2026-11-18',''],['2026-02-30',''],['2026-11-20','2026-11-20'],['2026-11-20','invalid']])assert.throws(()=>subscriptionPauseRequest(start,resume,'2026-11-19'),/valid pause date/);
 });
+
+const gstLine={charge:'food',gstPaise:1000,cgstPaise:500,sgstPaise:500,utgstPaise:0,igstPaise:0,inclusive:false};
+const gst={version:1,gstPaise:1000,additionalPaise:1000,includedPaise:0,lines:[gstLine]};
+test('exclusive and included tax reconcile only with the reviewed server amounts',()=>{
+ const quoted={...fixtureQuote,bill:{...fixtureQuote.bill,gstAdditionalPaise:1000,payablePaise:17400},tax:gst};
+ assert.equal(quoteRules.validateBillingQuote(quoted).bill.payablePaise,17400);
+ assert.throws(()=>quoteRules.validateBillingQuote({...fixtureQuote,tax:gst}));
+ assert.throws(()=>quoteRules.validateBillingQuote({...quoted,tax:{...gst,lines:[{...gstLine,cgstPaise:0}]}}));
+ const inclusive={...fixtureQuote,tax:{...gst,additionalPaise:0,includedPaise:1000,lines:[{...gstLine,inclusive:true}]}};
+ assert.equal(quoteRules.validateBillingQuote(inclusive).bill.payablePaise,16400);
+ assert.throws(()=>quoteRules.assertReviewedBill(inclusive,fixtureQuote));
+});
+test('409 fee estimate cannot become the payable quote',()=>{
+ const estimate={subtotalPaise:20000,deliveryFeePaise:3000,discountPaise:0,platformFeePaise:0,foodTax:gst};
+ assert.ok(quoteRules.feeEstimate({estimate,status:409,code:'GST_CONFIGURATION_REQUIRED'}));
+ assert.equal(quoteRules.feeEstimate({estimate,status:500}),undefined);
+ assert.throws(()=>quoteRules.validateBillingQuote({...fixtureQuote,estimate}));
+});
