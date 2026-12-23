@@ -273,3 +273,15 @@ test('409 fee estimate cannot become the payable quote',()=>{
  assert.equal(quoteRules.feeEstimate({estimate,status:500}),undefined);
  assert.throws(()=>quoteRules.validateBillingQuote({...fixtureQuote,estimate}));
 });
+
+test('cart and receipt disclose only additional GST with one row per component',()=>{
+ const {customerTaxDisclosure: display}=load('src/core/api/customerTaxDisclosure.ts');
+ const included={...gstLine,inclusive:true};
+ assert.equal(display({...gst,additionalPaise:0,lines:[included]}),undefined);
+ const mixed=display({...gst,gstPaise:2540,includedPaise:1000,additionalPaise:1540,
+   lines:[included,{...gstLine,rateBps:500},{...gstLine,rateBps:1800,cgstPaise:270,sgstPaise:270,gstPaise:540}]});
+ assert.equal(mixed.additionalPaise,1540);
+ assert.deepEqual(mixed.additional.map(x=>[x.label,x.paise]),[['CGST',770],['SGST',770]]);
+ assert.deepEqual(display({...gst,lines:[{...gstLine,rateBps:500}]}).additional.map(x=>x.label),['CGST (2.5%)','SGST (2.5%)']);
+ assert.equal(display({...gst,lines:[{...gstLine,cgstPaise:undefined}]}).additional[0].label,'Food GST');
+});

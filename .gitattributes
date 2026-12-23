@@ -1,0 +1,4 @@
+# Frozen customer test datasets have byte-level integrity checks.
+tests/fixtures/**/*.jsonl text eol=lf
+tests/fixtures/**/*.json text eol=lf
+scripts/corpus-v31/*.cjs text eol=lf

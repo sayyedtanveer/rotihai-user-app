@@ -38,7 +38,7 @@ export function CustomerBillCard({ rows, tax, total, totalLabel = 'To Pay' }: {
 }) {
   const [expanded, setExpanded] = useState(false);
   const gst = customerTaxDisclosure(tax);
-  const amount = gst && (gst.additionalPaise > 0 ? '+' + savedMoney(gst.additionalPaise) : 'Included');
+  const amount = gst && '+' + savedMoney(gst.additionalPaise);
 
   return <View style={styles.card} testID="customer-bill-card">
     <Text accessibilityRole="header" style={styles.heading}>Bill details</Text>
@@ -62,16 +62,7 @@ export function CustomerBillCard({ rows, tax, total, totalLabel = 'To Pay' }: {
         <View accessible={false} style={[styles.chevron, expanded && styles.chevronUp]}/>
       </Pressable>
       {expanded && <View style={styles.breakdown}>
-        {gst.additionalPaise > 0 && <View style={styles.charges}>
-          <Line label="Additional GST payable" paise={gst.additionalPaise}/>
-          <View style={styles.taxLines}>
-            {gst.additional.map(line => <Line key={line.id} label={line.label} paise={line.paise} detail/>)}
-          </View>
-        </View>}
-        {gst.included.map(line => <Line key={line.id} label={`${line.label} (included in price)`} paise={line.paise} detail/>)}
-        <View style={styles.accounted}>
-          <Line label="Total GST accounted for" paise={gst.totalPaise}/>
-        </View>
+        {gst.additional.map(line => <Line key={line.id} label={line.label} paise={line.paise} detail/>)}
       </View>}
     </View>}
     <View style={styles.total}><Line label={totalLabel} paise={total} total/></View>
@@ -94,9 +85,7 @@ const styles = StyleSheet.create({
   chevron: { width: 6, height: 6, borderRightWidth: 1.5, borderBottomWidth: 1.5, borderColor: t.ink, transform: [{ rotate: '45deg' }] },
   chevronUp: { transform: [{ rotate: '225deg' }] },
   breakdown: { borderTopWidth: 1, borderColor: '#ead5bf', padding: 10, gap: 7 },
-  taxLines: { paddingLeft: 7, gap: 4 },
   detailText: { color: t.muted, fontSize: 11, fontFamily: t.medium },
-  accounted: { borderTopWidth: 1, borderColor: '#ead5bf', paddingTop: 7 },
   total: { borderRadius: 10, backgroundColor: '#f6ebdc', paddingHorizontal: 10, paddingVertical: 9 },
   totalText: { fontSize: 16, color: t.ink, fontFamily: t.bold },
 });
