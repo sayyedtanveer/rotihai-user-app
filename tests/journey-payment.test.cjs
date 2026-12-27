@@ -7,11 +7,36 @@ function load(relative){const f=path.resolve(__dirname,'..',relative);if(modules
 const entry=load('src/application/user/auth/entryRules.ts'),rules=load('src/application/user/payments/paymentRules.ts'),{launchSavedPayment}=load('src/application/user/payments/launchSavedPayment.ts');
 const {pendingPayment}=load('src/core/storage/pendingPayment.ts'),cache=load('src/core/api/offlineCache.ts'),{customerApi}=load('src/core/api/customerApi.ts');
 const payment={id:'order-original',kind:'order',amount:120,phase:'ready',createdAt:'2026-11-14T10:00:00Z'};
+test('synthetic manual checkout reports only the canonical order with customer auth',async()=>{
+ const original=global.fetch,base=process.env.EXPO_PUBLIC_API_BASE_URL;
+ process.env.EXPO_PUBLIC_API_BASE_URL='https://api.test.invalid';
+ const calls=[];
+ global.fetch=async(url,options)=>{
+  calls.push([url,options.method,options.headers.Authorization,options.body]);
+  const payload=calls.length===1?{id:'qa+order',pendingCheckoutId:'temporary'}:
+   calls.length===2?{success:false}:{success:true,paymentReported:true};
+  return {ok:true,status:200,text:async()=>JSON.stringify(payload)};
+ };
+ try{
+  const post=(path,body)=>customerApi(path,body,'synthetic');
+  const order=await post('/api/orders',{synthetic:true});
+  await assert.rejects(rules.reportManualOrder(order.pendingCheckoutId,order.id,post));
+  assert.equal(calls.length,1);
+  await assert.rejects(rules.reportManualOrder(order.id,order.id,post),/not acknowledged/);
+  await rules.reportManualOrder(order.id,order.id,post);
+  assert.equal(calls.length,3);
+  for(const call of calls.slice(1))assert.deepEqual(call,['https://api.test.invalid/api/orders/qa%2Border/payment-initiated','POST','Bearer synthetic','{}']);
+  await assert.rejects(rules.reportManualOrder(order.id,order.id,async()=>{throw Error('offline')}),/offline/);
+ }finally{
+  global.fetch=original;
+  if(base===undefined)delete process.env.EXPO_PUBLIC_API_BASE_URL;else process.env.EXPO_PUBLIC_API_BASE_URL=base;
+ }
+});
 test('first contact enters Home without turning a phone number into a session',()=>{assert.equal(entry.normalizeProvisionalPhone('+91 98765 43210'),'9876543210');assert.throws(()=>entry.normalizeProvisionalPhone('123'));assert.equal(entry.initialCustomerStep(false,null),'phone');assert.equal(entry.initialCustomerStep(false,'9876543210'),'home');assert.equal(entry.initialCustomerStep(true,null),'home');});
 test('configured web UPI URI preserves manual amount protocol and validates payee',()=>{const uri=rules.buildWebUpiUri({upiId:'merchant@bank'});assert.equal(uri,'upi://pay?pa=merchant%40bank&cu=INR');assert.equal(rules.paymentAppUri(uri,'android','gpay'),'tez://pay?pa=merchant%40bank&cu=INR');assert.equal(rules.paymentAppUri(uri,'ios','gpay'),'gpay://upi/pay?pa=merchant%40bank&cu=INR');assert.throws(()=>rules.buildWebUpiUri({upiId:''}));for(const v of [0,-1,NaN,Infinity,undefined])assert.throws(()=>rules.validatePayableAmount(v));});
-test('payment is saved before handoff and a successful launcher response cannot declare paid',async()=>{const events=[];const result=await launchSavedPayment(payment,{save:async p=>events.push(['save',p.phase,p.id]),markInitiated:async()=>events.push(['notify']),open:async()=>{events.push(['open']);return {Status:'SUCCESS'};}});assert.deepEqual(events,[['save','launching','order-original'],['notify'],['open']]);assert.equal(result.phase,'launching');assert.equal(rules.backendPaymentRecorded(result.phase),false);});
-test('failed handoff retains the same order with a recoverable failure phase',async()=>{const saved=[];await assert.rejects(()=>launchSavedPayment(payment,{save:async p=>saved.push(p),markInitiated:async()=>{},open:async()=>{throw Error('App unavailable');}}),/App unavailable/);assert.deepEqual(saved.map(p=>[p.id,p.phase]),[['order-original','launching'],['order-original','launch_failed']]);});
-test('failed persistence never notifies or launches a payment app',async()=>{let touched=false;await assert.rejects(()=>launchSavedPayment(payment,{save:async()=>{throw Error('Storage full');},markInitiated:async()=>{touched=true;},open:async()=>{touched=true;}}));assert.equal(touched,false);});
+test('payment is saved before handoff and a successful launcher response cannot declare paid',async()=>{const events=[];const result=await launchSavedPayment(payment,{save:async p=>events.push(['save',p.phase,p.id]),open:async()=>{events.push(['open']);return {Status:'SUCCESS'};}});assert.deepEqual(events,[['save','launching','order-original'],['open']]);assert.equal(result.phase,'launching');assert.equal(rules.backendPaymentRecorded(result.phase),false);});
+test('failed handoff retains the same order with a recoverable failure phase',async()=>{const saved=[];await assert.rejects(()=>launchSavedPayment(payment,{save:async p=>saved.push(p),open:async()=>{throw Error('App unavailable');}}),/App unavailable/);assert.deepEqual(saved.map(p=>[p.id,p.phase]),[['order-original','launching'],['order-original','launch_failed']]);});
+test('failed persistence never notifies or launches a payment app',async()=>{let touched=false;await assert.rejects(()=>launchSavedPayment(payment,{save:async()=>{throw Error('Storage full');},open:async()=>{touched=true;}}));assert.equal(touched,false);});
 test('pending payment survives storage reload and stays isolated per account',async()=>{await pendingPayment.save('owner-a',{...payment,phase:'reported',reference:'SAMPLE-REF'});assert.deepEqual(await pendingPayment.read('owner-a'),{...payment,phase:'reported',reference:'SAMPLE-REF'});assert.equal(await pendingPayment.read('owner-b'),null);await pendingPayment.clear('owner-a');assert.equal(await pendingPayment.read('owner-a'),null);});
 test('a locally reported transfer remains awaiting confirmation and cannot clear a changed basket',()=>{assert.match(rules.paymentStatusLabel('pending',true),/awaiting confirmation/);assert.equal(rules.backendPaymentRecorded('reported'),false);const items=[{id:'p',quantity:1}];const p={...payment,cartSignature:rules.cartSignature(items)};assert.equal(rules.canClearPaidBasket(p,items),true);assert.equal(rules.canClearPaidBasket(p,[{id:'p',quantity:2}]),false);});
 test('private offline data is bound to the authenticated token and never to provisional contact',async()=>{await cache.cacheResponse('/api/user/profile',{id:'owner-a',name:'A'},'owner-a');await cache.bindCachedProfile('token-a','owner-a');assert.equal((await cache.cachedProfile('token-a')).id,'owner-a');assert.equal(await cache.cachedProfile('token-b'),null);assert.equal(await cache.cachedResponse('/api/user/profile'),null);await cache.forgetCachedProfile();assert.equal(await cache.cachedProfile('token-a'),null);});

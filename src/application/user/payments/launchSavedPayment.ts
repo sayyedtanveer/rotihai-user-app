@@ -3,10 +3,10 @@ import type {PendingPayment} from './paymentRules';
 // authority to update payment/order status.
 export async function launchSavedPayment(
  payment:PendingPayment,
- dependencies:{save:(value:PendingPayment)=>Promise<void>;markInitiated:()=>Promise<void>;open:()=>Promise<unknown>}
+ dependencies:{save:(value:PendingPayment)=>Promise<void>;open:()=>Promise<unknown>}
 ){
  const prepared={...payment,phase:'launching' as const};
  await dependencies.save(prepared);
- try{await dependencies.markInitiated();await dependencies.open();return prepared;}
+ try{await dependencies.open();return prepared;}
  catch(error){await dependencies.save({...prepared,phase:'launch_failed'});throw error;}
 }

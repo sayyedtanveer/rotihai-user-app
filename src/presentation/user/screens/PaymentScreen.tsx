@@ -10,7 +10,7 @@ import {useQueryClient} from '@tanstack/react-query';
 import {useApi,useCustomer} from '../../../core/providers/CustomerProvider';
 import {requireConnection,useConnectivity} from '../../../core/api/connectivity';
 import {pendingPayment} from '../../../core/storage/pendingPayment';
-import {confirmedOrderTracking,guestReceiptMatches,manualReferenceEndpoint,backendPaymentRecorded,buildWebUpiUri,canClearPaidBasket,paymentAppUri,paymentStatusLabel,validatePayableAmount,type PendingPayment} from '../../../application/user/payments/paymentRules';
+import {reportManualOrder,confirmedOrderTracking,guestReceiptMatches,manualReferenceEndpoint,backendPaymentRecorded,buildWebUpiUri,canClearPaidBasket,paymentAppUri,paymentStatusLabel,validatePayableAmount,type PendingPayment} from '../../../application/user/payments/paymentRules';
 import {useCart} from '../../../application/user/cart/CartProvider';
 import type {Order,PaymentSettings,Schedule} from '../../../core/api/models';
 import type {Routes} from '../navigation/types';
@@ -146,7 +146,7 @@ function PaymentAttempt({route,navigation,guestReceipt}:PaymentProps){
   const saved=await pendingPayment.read(user.id);if(saved&&saved.id!==id&&['launching','returned','reported'].includes(saved.phase))throw new Error('Another payment is awaiting reconciliation. Open Saved checkout first.');
   if(saved?.id===id&&['launching','returned','reported'].includes(saved.phase))throw new Error('A payment may already have been made. Check its status before another attempt.');
   const next:PendingPayment={...(saved?.id===id?saved:{}),id,kind,amount:currentAmount,phase:'launching',createdAt:saved?.id===id?saved.createdAt:new Date().toISOString(),deliveryAddress:kind==='order'?(latest as Order).address:subscription?.address};
-  await launchSavedPayment(next,{save:async value=>{await pendingPayment.save(user.id,value);setAttempt(value);},markInitiated:()=>kind==='order'?request<void>('/api/orders/'+encodeURIComponent(id)+'/payment-initiated',{}):Promise.resolve(),open:()=>Linking.openURL(uri)});
+  await launchSavedPayment(next,{save:async value=>{await pendingPayment.save(user.id,value);setAttempt(value);},open:()=>Linking.openURL(uri)});
  }
  async function report(){
   if(!paid)throw new Error('Confirm that you have paid before continuing.');
@@ -157,7 +157,8 @@ function PaymentAttempt({route,navigation,guestReceipt}:PaymentProps){
    if(backendPaymentRecorded(latest.paymentStatus)){details();return;}
    if(['cancelled','expired','rejected'].includes(latest.status))throw new Error('This order is closed.');
    const saved=await pendingPayment.read(user.id);
-   if(saved&&saved.id!==id)throw new Error('Another checkout is saved. Check its payment status first.');
+   if(saved&&(saved.id!==id||saved.kind!==kind))throw new Error('Another checkout is saved. Check its payment status first.');
+   await reportManualOrder(id,latest.id,(path,body)=>request(path,body));
    const acknowledgment:PendingPayment={...saved,id,kind,amount,createdAt:saved?.createdAt||new Date().toISOString(),phase:'reported'};
    await pendingPayment.save(user.id,acknowledgment);
    setAttempt(acknowledgment);setPaid(false);setQr(false);
