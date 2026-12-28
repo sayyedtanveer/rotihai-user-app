@@ -285,3 +285,21 @@ test('cart and receipt disclose only additional GST with one row per component',
  assert.deepEqual(display({...gst,lines:[{...gstLine,rateBps:500}]}).additional.map(x=>x.label),['CGST (2.5%)','SGST (2.5%)']);
  assert.equal(display({...gst,lines:[{...gstLine,cgstPaise:undefined}]}).additional[0].label,'Food GST');
 });
+
+test('invitation survives login, transfer, logout and a second account without overwriting',async()=>{
+ const invite=load('src/application/user/cart/pendingInvite.ts');
+ assert.equal(invite.parseInvitation('https://other.invalid/?ref=abc','https://qa.example'),'');
+ assert.equal(invite.parseInvitation('rotihai-customer-qa://invite?ref=abc',undefined,true),'ABC');
+ const code=invite.parseInvitation('https://qa.example/?ref=test','https://qa.example');
+ await invite.bindInvite(undefined,code);
+ await invite.bindInvite('buyer');
+ await invite.bindInvite('buyer','SECOND');
+ assert.equal(await invite.readInvite('buyer'),'TEST');
+ assert.equal(await invite.readInvite(),null);
+ assert.equal(await invite.readInvite('other'),null);
+ await invite.forgetInvite('buyer');
+ assert.equal(await invite.readInvite('buyer'),null);
+});
+test('zero savings cannot be shown as applied',async()=>{
+ await assert.rejects(load('src/application/user/cart/couponRules.ts').verifyCheckoutCoupon(async()=>({code:'TEST',discountAmount:0}),'TEST',0));
+});

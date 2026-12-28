@@ -1,3 +1,4 @@
+import {readInvite,forgetInvite,saveInvite} from '../../../application/user/cart/pendingInvite';
 import {CustomerBillCard,receiptChargeRows} from '../components/CustomerBillCard';
 import {recoveryRequest,validateAttemptRecovery,recoveredDestination,type OrderAttempt} from '../../../application/user/payments/orderAttemptRecovery';
 import {recoverCheckoutPayment} from '../../../application/user/payments/checkoutPaymentRecovery';
@@ -49,7 +50,7 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
   useEffect(()=>{if(user.name&&user.name!=='Guest')setCustomerName(user.name);},[user.name]);
   const [showDetails,setShowDetails]=useState(false),[showCoupon,setShowCoupon]=useState(false),[showSchedule,setShowSchedule]=useState(false),[scheduleNow,setScheduleNow]=useState(Date.now());
   const [referralInput,setReferralInput]=useState(''),[checkedReferral,setCheckedReferral]=useState<{code:string;message:string}|null>(null);
-  const referralEligibility=useApi<{eligible:boolean;reason?:string}>('/api/user/referral-eligibility',{enabled:!!token});
+  const referralEligibility=useApi<{eligible:boolean;reason?:string;pendingCode?:string}>('/api/user/referral-eligibility',{enabled:!!token});
   const [useWallet, setUseWallet] = useState(false);
   const [instructions, setInstructions] = useState(''), [email, setEmail] = useState(user.email || '');
   const [error, setError] = useState<string | null>(null), [busy, setBusy] = useState(false), lock = useRef(false);
@@ -57,7 +58,7 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
   const secureAttemptKey=(__DEV__&&process.env.EXPO_PUBLIC_UI_REVIEW==='1'?'rotihai.review.order-request.':'customer-order-request.')+user.id;
   const [savedPayment,setSavedPayment]=useState<PendingPayment|null>(null),[draftReady,setDraftReady]=useState(false);
   const draftKey=checkoutDraftKey(user.id,route.params.cartKey);
-  useEffect(()=>{let active=true;setDraftReady(false);setMeal('');setSlotId('');setDate(businessDate(group?.items.some(i=>i.effectiveMode==='preorder')?1:0));setShowSchedule(false);void Promise.all([pendingPayment.read(user.id),readPrivateJson<any>(draftKey)]).then(([payment,draft])=>{if(!active)return;setSavedPayment(payment);if(draft){setEmail(draft.email||'');setInstructions(draft.instructions||'');setDate(draft.date||businessDate(group?.items.some(i=>i.effectiveMode==='preorder')?1:0));setSlotId(draft.slotId||'');setMeal(draft.meal||'');setCoupon(draft.coupon||'');setReferralInput(draft.referralInput||'');setCheckedReferral(null);}setDraftReady(true);}).catch(()=>setError('Your saved checkout could not be restored. Please review it before continuing.'));return()=>{active=false;};},[draftKey,user.id]);
+  useEffect(()=>{let active=true;setReferralInput('');setCheckedReferral(null);setDraftReady(false);setMeal('');setSlotId('');setDate(businessDate(group?.items.some(i=>i.effectiveMode==='preorder')?1:0));setShowSchedule(false);void Promise.all([pendingPayment.read(user.id),readPrivateJson<any>(draftKey)]).then(([payment,draft])=>{if(!active)return;setSavedPayment(payment);if(draft){setEmail(draft.email||'');setInstructions(draft.instructions||'');setDate(draft.date||businessDate(group?.items.some(i=>i.effectiveMode==='preorder')?1:0));setSlotId(draft.slotId||'');setMeal(draft.meal||'');setCoupon(draft.coupon||'');}setDraftReady(true);}).catch(()=>setError('Your saved checkout could not be restored. Please review it before continuing.'));return()=>{active=false;};},[draftKey,user.id]);
   useEffect(()=>{if(!draftReady)return;const timer=setTimeout(()=>void writePrivateJson(draftKey,{email,instructions,date,slotId,meal,coupon,referralInput}).catch(()=>setError('Could not save checkout on this device.')),300);return()=>clearTimeout(timer);},[draftReady,draftKey,email,instructions,date,slotId,meal,coupon,referralInput]);
   const [unresolved,setUnresolved] = useState(false), [attemptReady,setAttemptReady] = useState(false);
   const [recoveredOrders,setRecoveredOrders]=useState<Order[]>([]);
@@ -78,8 +79,46 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
   const rotiBlocked=rotiOrderingBlocked(rotiSettings.data,rotiCategory);
   const quoteInput=checkoutQuoteInput(group?.chefId,group?.items,address,applied?.code,useWallet,false);
   const fee = useQuery({...checkoutQuoteQuery(user.id,request,quoteInput),enabled:!!group&&!!address,retry:1});
+  const offers=useQuery({
+    queryKey:['customer',user.id,'checkout-coupons',JSON.stringify(quoteInput)],
+    enabled:showCoupon && !!fee.data && !applied,retry:false,staleTime:0,
+    queryFn:()=>request<Array<{code:string;validUntil:string;minOrderAmount:number;restrictions:string;reason?:string;savingsPaise:number}>>('/api/checkout/coupons',quoteInput)
+  });
+  useEffect(()=>{
+    if(applied && ['COUPON_INELIGIBLE','COUPON_CHANGED'].includes((fee.error as any)?.code)){
+      setCoupon('');setApplied(null);setError(fee.error!.message);
+    }
+  },[applied,fee.error]);
+  const applyCoupon=async(value:string)=>{
+    const code=value.trim().toUpperCase();
+    const quote=validateBillingQuote(await request('/api/checkout/quote',{...quoteInput,couponCode:code}));
+    if(!(quote.bill.discountPaise>0))throw Error('No eligible savings on this basket.');
+    setCoupon(code);setApplied({code,discountAmount:quote.bill.discountPaise/100,subtotal:quote.bill.subtotalPaise/100});setShowCoupon(false);
+  };
   const estimate = feeEstimate(fee.error);
   const subtotal=fee.data?fee.data.bill.subtotalPaise/100:cartSubtotal;
+  useEffect(()=>{
+    if(!draftReady || !token || !referralEligibility.data?.eligible)return;
+    let active=true;
+    void readInvite(user.id).then(async saved=>{
+      const code=referralEligibility.data?.pendingCode || saved;
+      if(!active||!code)return;
+      setReferralInput(old=>old||code);
+    });
+    return()=>{active=false;};
+  },[draftReady,user.id,token,referralEligibility.data?.eligible,referralEligibility.data?.pendingCode]);
+  useEffect(()=>{
+    let live=true;
+    setCheckedReferral(null);
+    if(token && referralInput && referralEligibility.data?.eligible){
+      void readInvite(user.id).then(async saved=>{
+        if(!live || referralInput!==(referralEligibility.data?.pendingCode||saved))return;
+        const result=await verifyCheckoutReferral(request,referralInput,subtotal);
+        if(live)setCheckedReferral(result);
+      }).catch(e=>{if(live)setError(e.message);});
+    }
+    return()=>{live=false;};
+  },[token,user.id,referralInput,subtotal,referralEligibility.data?.eligible,referralEligibility.data?.pendingCode]);
   const productSavings=(fee.data?.productSavingsPaise??0)/100;
   const discount = fee.data?.bill.discountPaise/100 || 0;
   const feeExplanation=fee.data?.platformFeeExplanation||'';
@@ -197,6 +236,7 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
     const order = 'order' in result ? result.order : result;
     if (!order?.id) throw new Error('Order submission returned an unexpected response. Check My Orders before trying again.');
     // Start the payment status read while the durable order receipt is being saved.
+    if(checkedReferral)void forgetInvite(user.id).catch(()=>{});
     const verificationPath='/api/payments/verification-status/'+encodeURIComponent(order.id);
     void client.prefetchQuery({queryKey:['customer',user.id,verificationPath],queryFn:()=>request(verificationPath)});
     await pendingPayment.save(user.id,{id:order.id,kind:'order',amount:Number(order.total),phase:'ready',createdAt:new Date().toISOString(),cartKey:group.key,cartSignature:cartSignature(group.items),cartReleased:true,deliveryAddress:addressText(address),...(freshFee.data.paymentAccessToken?{paymentAccessToken:freshFee.data.paymentAccessToken}:{}),guestReceipt:token?undefined:receiptForCreatedOrder(order,checkoutPhone)});
@@ -305,12 +345,22 @@ export function CheckoutScreen({ route, navigation }: NativeStackScreenProps<Rou
       </View>}
 
       <View style={c.card}>
-        <Pressable accessibilityRole="button" accessibilityState={{expanded:showCoupon}} onPress={()=>setShowCoupon(v=>!v)} style={c.actionRow}><View style={[c.iconTile,c.offerIcon]}><Text style={c.percent}>%</Text></View><View style={c.grow}><Text style={c.sectionTitle}>{!!applied?applied.code+' applied':'Apply a coupon'}</Text><Text style={!!applied?c.saving:c.secondary}>{!!applied?'You save '+currency(discount):'Use your available offer code'}</Text></View><Icon name={showCoupon?'down':'chevron'} size={18} color="#78808a"/></Pressable>
-        {showCoupon&&<View style={c.expanded}><Field label="Coupon code" editable={!busy} value={coupon} onChangeText={value=>{setCoupon(value);setApplied(null);}} autoCapitalize="characters"/><Button title="Apply coupon" secondary disabled={busy||!coupon.trim()} onPress={()=>void run(async()=>{const code=coupon.trim().toUpperCase();const quote=validateBillingQuote(await request('/api/checkout/quote',{...quoteInput,couponCode:code}));setCoupon(code);setApplied({code,discountAmount:quote.bill.discountPaise/100,subtotal});setShowCoupon(false);})}/></View>}
+        <Pressable accessibilityRole="button" accessibilityState={{expanded:showCoupon}} onPress={()=>setShowCoupon(v=>!v)} style={c.actionRow}><View style={[c.iconTile,c.offerIcon]}><Text style={c.percent}>%</Text></View><View style={c.grow}><Text style={c.sectionTitle}>{applied && discount>0?applied.code+' applied':'Apply a coupon'}</Text><Text style={!!applied?c.saving:c.secondary}>{applied && discount>0?'You save '+currency(discount):'Use your available offer code'}</Text></View><Icon name={showCoupon?'down':'chevron'} size={18} color="#78808a"/></Pressable>
+        {showCoupon&&<View style={c.expanded}><Field label="Coupon code" editable={!busy} value={coupon} onChangeText={value=>{setCoupon(value);setApplied(null);}} autoCapitalize="characters"/><Button title="Apply coupon" secondary disabled={busy||!coupon.trim()} onPress={()=>void run(()=>applyCoupon(coupon))}/>
+          {!applied && <><Text style={c.sectionTitle}>Available coupons</Text>
+            {!fee.data?<Text style={c.secondary}>Confirm your address to see offers.</Text>:offers.isPending?<Text>Checking offers…</Text>:offers.error?
+              <CheckoutLink title="Retry loading offers" onPress={()=>void offers.refetch()}/>:offers.data?.length?offers.data.map(o=>
+              <View key={o.code} style={c.walletRow}>
+               <Text style={c.sectionTitle}>{o.code} · {o.reason||'Save '+currency(o.savingsPaise/100)}</Text>
+               <Text style={c.secondary}>Minimum {currency(o.minOrderAmount)} · Ends {new Date(o.validUntil).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST. {o.restrictions}</Text>
+               {!!o.savingsPaise && <Button title={'Apply '+o.code} secondary disabled={busy} onPress={()=>void run(()=>applyCoupon(o.code))}/>}
+              </View>):<Text style={c.secondary}>No public offers. You can still enter a code.</Text>}
+          </>}
+        </View>}
         {fee.data?.promotionPolicy?.couponMessage&&<Text style={c.secondary}>{fee.data.promotionPolicy.couponMessage}</Text>}
         {fee.data?.promotionPolicy?.bonusMessage&&<Text style={c.secondary}>{fee.data.promotionPolicy.bonusMessage}</Text>}
         {!!applied&&<CheckoutLink title="Remove coupon" onPress={()=>{setCoupon('');setApplied(null);}}/>}
-        {(!token||referralEligibility.data?.eligible||!!referralInput)&&<View style={c.walletRow}><Text style={c.sectionTitle}>Have an invite code?</Text><Field label="Referral code" value={referralInput} editable={!busy} autoCapitalize="characters" onChangeText={value=>{setReferralInput(value);setCheckedReferral(null);}}/><Button title={token?'Apply referral code':'Verify mobile to use code'} secondary disabled={busy||!referralInput.trim()} onPress={()=>void run(async()=>{if(!token){await verifyCheckoutContact();return;}setCheckedReferral(await verifyCheckoutReferral(request,referralInput,subtotal));})}/>{checkedReferral&&<Text style={c.secondary}>{checkedReferral.message}</Text>}</View>}
+        {(!token||referralEligibility.data?.eligible||!!referralInput)&&<View style={c.walletRow}><Text style={c.sectionTitle}>Have an invite code?</Text><Field label="Referral code" value={referralInput} editable={!busy} autoCapitalize="characters" onChangeText={value=>{setReferralInput(value);setCheckedReferral(null);if(!value&&token)void forgetInvite(user.id).catch(()=>{});}}/><Button title={token?'Apply referral code':'Verify mobile to use code'} secondary disabled={busy||!referralInput.trim()} onPress={()=>void run(async()=>{if(!token){await saveInvite("guest",referralInput);await verifyCheckoutContact();return;}const result=await verifyCheckoutReferral(request,referralInput,subtotal);await saveInvite(user.id,result.code);setCheckedReferral(result);})}/>{checkedReferral&&<Text style={c.secondary}>{checkedReferral.message}</Text>}</View>}
 
         {token&&Number(wallet.data?.balance)>0&&<View style={c.walletRow}>
           <Toggle title={useWallet&&walletAmount>0?'Use wallet · '+currency(walletAmount)+' applied':'Use wallet credit'} value={useWallet} disabled={busy||fee.isFetching||(!useWallet&&(!quotedWallet||!quotedWallet.eligible))} onChange={setUseWallet}/>
