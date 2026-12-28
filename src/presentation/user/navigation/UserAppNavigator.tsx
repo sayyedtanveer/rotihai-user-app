@@ -1,3 +1,4 @@
+import {bindInvite,parseInvitation,forgetInvite} from '../../../application/user/cart/pendingInvite';
 import {sharedUsbTestMode} from '../../../core/api/apiBase';
 import {EntryNotificationPermissionPrompt} from '../components/NotificationPermission';
 import {NotificationPreferencesProvider} from '../hooks/NotificationPreferencesProvider';
@@ -31,6 +32,16 @@ export function UserAppNavigator() {
   const [destination,setDestination] = useState<any>();
   const [phone, setPhone] = useState('');
   const [entryOnly,setEntryOnly]=useState(false);
+  const inviteOwner=useRef<string|undefined>(undefined);
+  useEffect(()=>{
+    const receive=(url:string|null)=>{
+      const code=parseInvitation(url,process.env.EXPO_PUBLIC_WEB_BASE_URL,process.env.EXPO_PUBLIC_APP_ENV==='qa');
+      if(code)void bindInvite(inviteOwner.current,code).catch(()=>setError('Invitation could not be saved. Enter the code at checkout.'));
+    };
+    void Linking.getInitialURL().then(url=>receive(url??null)).catch(()=>{});
+    const sub=Linking.addEventListener('url',event=>receive(event.url));
+    return ()=>sub.remove();
+  },[]);
   const [token, setToken] = useState('');
   const [freshSignIn,setFreshSignIn]=useState(false);
   const [busy, setBusy] = useState(false);
@@ -61,6 +72,7 @@ export function UserAppNavigator() {
     loggingOut.current=true;
     void disableMobilePush(token).catch(()=>{});
     // Unmount private screens immediately; restart only after saved identity/area cleanup.
+    inviteOwner.current=undefined;void forgetInvite().catch(()=>{});
     setFreshSignIn(false);setToken('');setPhone('');setEntryOnly(true);setDestination(undefined);setError(null);setStep('restore');
     delivery.reset();setChallenge(undefined);onboardingName.current='';
     splashStarted.current=Date.now();splashOpacity.setValue(1);setShowSplash(true);
@@ -105,6 +117,7 @@ export function UserAppNavigator() {
         const user = await customerApi<Customer>('/api/user/profile', undefined, saved, 'GET', headers);
         if (!isVerifiedProfile(user)) throw new ApiError(401, 'Please verify your mobile number.');
         if (cancelled) return;
+        inviteOwner.current=user.id;await bindInvite(user.id).catch(()=>{});
         setToken(saved);
         try{const restoredPhone=normalizeProvisionalPhone(user.phone);setPhone(restoredPhone);void provisionalContact.save(restoredPhone).catch(()=>{});}catch{}
         // Home delivery selection is restored only after admin pincode validation.
@@ -193,6 +206,7 @@ export function UserAppNavigator() {
         if(!sharedUsbTestMode&&destination?.name==='Subscribe'&&destination.params?.planId)await migrateGuestSubscription(session.user.id,destination.params.planId);
         await provisionalContact.save(challenge.phone, session.user.name);
         await customerSession.save(session.accessToken);
+        inviteOwner.current=session.user.id;await bindInvite(session.user.id).catch(()=>{});
         setChallenge(undefined);setFreshSignIn(true);setToken(session.accessToken);
         setEntryOnly(false);
         go('home');
