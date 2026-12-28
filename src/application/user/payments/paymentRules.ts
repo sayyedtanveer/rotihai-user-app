@@ -1,4 +1,14 @@
 import type {PaymentSettings} from '../../../core/api/models';
+export async function reportManualOrder(
+ routeId:string, canonicalId:string, post:(path:string,body:object)=>Promise<unknown>
+){
+ if(!canonicalId?.trim() || canonicalId!==routeId || /^\.{1,2}$/.test(canonicalId))
+  throw new Error('Refresh the order before reporting payment.');
+ const reply=await post('/api/orders/'+encodeURIComponent(canonicalId)+'/payment-initiated',{});
+ if(!reply || typeof reply!=='object' || !('success' in reply) || reply.success!==true)
+  throw new Error('Payment report not acknowledged. Check the order before retrying. Do not pay again.');
+}
+
 export type PendingPayment={id:string;kind:'order'|'subscription';amount:number;phase:'ready'|'launching'|'returned'|'launch_failed'|'reported'|'backend_recorded'|'closed';createdAt:string;reference?:string;paymentAccessToken?:string;referenceSubmitted?:boolean;cartKey?:string;cartSignature?:string;cartReleased?:boolean;deliveryAddress?:string;guestReceipt?:{phone:string}};
 export function paymentStatusLabel(status:string,reported=false){if(status==='pending_verification'||reported)return 'Payment submitted — awaiting confirmation';if(['paid','confirmed','verified','completed'].includes(status))return 'Payment recorded by RotiHai';if(status==='failed')return 'Payment failed';if(status==='cancelled')return 'Payment cancelled';return 'Payment pending';}
 export function validatePayableAmount(value:unknown){const amount=Number(value);if(!Number.isFinite(amount)||amount<=0)throw new Error('A current payable amount is required. Refresh this order before paying.');return Math.round(amount*100)/100;}
