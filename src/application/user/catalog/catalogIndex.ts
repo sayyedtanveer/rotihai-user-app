@@ -8,14 +8,14 @@ import type {Product,Chef,Category} from '../../../core/api/models';
 export type CatalogEntity={kind:'dish'|'restaurant'|'category';name:string;ids:string[]};
 export type Entry={words:string[];entities:CatalogEntity[]};
 export type CatalogSpan={start:number;end:number;entity:CatalogEntity;match:'exact'|'inflection'|'phonetic'|'fuzzy'|'partial'};
-export type CatalogIndex={restaurantReferences:Map<string,CatalogEntity>;categoryLabels:Map<string,string>;cuisineAliases:Map<string,Entry[]>;postings:Map<string,Set<string>>;allProductIds:Set<string>;productNames:Map<string,string[]>;productCategories:Map<string,string>;productChefs:Map<string,string>;revision:string;phrases:Map<string,CatalogEntity[]>;tokens:Set<string>;maxWords:number;entries:Entry[];first:Map<string,Entry[]>;joined:Map<string,Entry[]>;forms:Map<string,Set<string>>;phonetics:Map<string,Set<string>>;partial:Map<string,CatalogEntity>;partialCategories:Map<string,CatalogEntity>;categoryPhonetics:Map<string,string[]>;tokenPhonetics:Map<string,string[]>;buckets:Map<string,string[]>;spans:Map<string,CatalogSpan[]>};
+export type CatalogIndex={restaurantReferences:Map<string,CatalogEntity>;categoryLabels:Map<string,string>;cuisineAliases:Map<string,Entry[]>;postings:Map<string,Set<string>>;allProductIds:Set<string>;productNames:Map<string,string[]>;variantLabels:Map<string,{id:string;labels:string[]}[]>;productCategories:Map<string,string>;productChefs:Map<string,string>;revision:string;phrases:Map<string,CatalogEntity[]>;tokens:Set<string>;maxWords:number;entries:Entry[];first:Map<string,Entry[]>;joined:Map<string,Entry[]>;forms:Map<string,Set<string>>;phonetics:Map<string,Set<string>>;partial:Map<string,CatalogEntity>;partialCategories:Map<string,CatalogEntity>;categoryPhonetics:Map<string,string[]>;tokenPhonetics:Map<string,string[]>;buckets:Map<string,string[]>;spans:Map<string,CatalogSpan[]>};
 let cached:{signature:string;index:CatalogIndex}|undefined;
 const append=<T>(m:Map<string,T[]>,key:string,value:T)=>m.set(key,[...(m.get(key)||[]),value]);
 const reserve=new Set([...Object.values(textureVocabulary).flat(),...'veg non nonveg vegetarian vegan sweet sour spicy mild hot cold without with no low free less more only under above and or the a an in from of to dish food'.split(' ')]);
 /** Index identity only. Eligibility and prices are always read from current products. */
 export function buildCatalogIndex(products:Product[],chefs:Chef[],categories:Category[],vocabulary?:ReviewedVocabulary):CatalogIndex {
  const allowed=new Set(chefs.map(c=>c.id)),reviewed=validateReviewedVocabulary(vocabulary);
- const signature=JSON.stringify([products.filter(p=>allowed.has(p.chefId)).map(p=>[p.id,p.chefId,p.name,p.categoryId,p.variants?.filter(v=>v.isActive).map(v=>[v.id,v.name,v.displayName])]),chefs.map(c=>[c.id,c.name]),categories.map(c=>[c.id,c.name]),reviewed]);
+ const signature=JSON.stringify([products.filter(p=>allowed.has(p.chefId)).map(p=>[p.id,p.chefId,p.name,p.categoryId,p.variants?.map(v=>[v.id,v.name,v.displayName,v.isActive])]),chefs.map(c=>[c.id,c.name]),categories.map(c=>[c.id,c.name]),reviewed]);
  if(cached?.signature===signature)return cached.index;
  const phrases=new Map<string,CatalogEntity[]>(),tokens=new Set<string>();let maxWords=1;
  const add=(kind:CatalogEntity['kind'],name:string,id:string)=>{if(typeof name!=='string')return;const key=canonicalDishName(name);if(!key)return;const words=key.split(' ');maxWords=Math.max(maxWords,words.length);words.forEach(t=>tokens.add(t));const rows=phrases.get(key)||[];const entity=rows.find(r=>r.kind===kind);if(entity)entity.ids.push(id);else rows.push({kind,name:key,ids:[id]});phrases.set(key,rows);};
@@ -59,17 +59,63 @@ export function buildCatalogIndex(products:Product[],chefs:Chef[],categories:Cat
   const ids=[...categoryLabels].filter(([,label])=>aliases.some(alias=>(' '+canonicalDishName(label)+' ').includes(' '+canonicalDishName(alias)+' '))).map(([id])=>id);
   if(ids.length)for(const alias of aliases){const words=canonicalDishName(alias).split(' ');append(cuisineAliases,words[0],{words,entities:[{kind:'category',name:canonicalDishName(cuisine),ids}]});}
  }
- const postings=new Map<string,Set<string>>(),allProductIds=new Set<string>(),productNames=new Map<string,string[]>(),productCategories=new Map<string,string>(),productChefs=new Map<string,string>();
+ const postings=new Map<string,Set<string>>(),allProductIds=new Set<string>(),productNames=new Map<string,string[]>(),variantLabels=new Map<string,{id:string;labels:string[]}[]>(),productCategories=new Map<string,string>(),productChefs=new Map<string,string>();
  for(const p of products)if(allowed.has(p.chefId)){
   allProductIds.add(p.id);productCategories.set(p.id,p.categoryId);productChefs.set(p.id,p.chefId);
   const names=[p.name,...(p.variants||[]).filter(v=>v.isActive).map(v=>p.name+' '+(v.displayName||v.name))].map(canonicalDishName);productNames.set(p.id,names);
+  if(p.hasVariants)variantLabels.set(p.id,(p.variants||[]).map(v=>({id:v.id,labels:[...new Set([v.name,v.displayName].filter((label):label is string=>!!label).map(canonicalDishName).filter(Boolean))]})));
   for(const token of new Set(names.flatMap(n=>n.split(' ')))){const key=catalogTokenKey(token),ids=postings.get(key)||new Set<string>();ids.add(p.id);postings.set(key,ids);}
  }
  // Stable non-cryptographic revision labels content, never authenticates it.
  let hash=2166136261;for(let i=0;i<signature.length;i++)hash=Math.imul(hash^signature.charCodeAt(i),16777619);
  const revision='catalog-'+(hash>>>0).toString(16);
- const index={restaurantReferences,categoryLabels,cuisineAliases,postings,allProductIds,productNames,productCategories,productChefs,revision,phrases,tokens,maxWords,entries,first,joined,forms,phonetics,partial,partialCategories,categoryPhonetics,tokenPhonetics,buckets,spans:new Map<string,CatalogSpan[]>()};cached={signature,index};return index;
+ const index={restaurantReferences,categoryLabels,cuisineAliases,postings,allProductIds,productNames,variantLabels,productCategories,productChefs,revision,phrases,tokens,maxWords,entries,first,joined,forms,phonetics,partial,partialCategories,categoryPhonetics,tokenPhonetics,buckets,spans:new Map<string,CatalogSpan[]>()};cached={signature,index};return index;
 }
+/** Scope one exact dish reference to an explicitly adjacent catalog size.
+ * A literal longer dish name wins, and several distinct dishes leave scope to
+ * the existing list parser. Prices, stock and metadata are never indexed here.
+ */
+const variantSizeAliases=[
+ ['half','aadha','adha','aadhi','आधा','आधी'],
+ ['full','poora','pura','poori','पूरा','पूरी'],
+];
+function alternateSizeLabels(label:string){
+ const family=variantSizeAliases.find(group=>group.includes(label));
+ return family?.filter(value=>value!==label)||[];
+}
+
+export function exactVariantScope(text:string,spans:CatalogSpan[],index:CatalogIndex) {
+ if(!index.variantLabels.size)return;
+ const tokens=canonicalDishName(normalizeSearchInput(text).unicode).split(' ');
+ const bases=spans.filter(span=>span.match==='exact'&&span.entity.kind==='dish'&&
+  span.entity.ids.some(id=>index.productNames.get(id)?.[0]===span.entity.name));
+ if(!bases.length||new Set(bases.map(span=>span.entity.name)).size!==1)return;
+ const selected=new Map<string,Set<string>>();
+ const anchors:CatalogSpan[]=[];
+ for(const span of bases)for(const id of span.entity.ids){
+  if(index.productNames.get(id)?.[0]!==span.entity.name)continue;
+  const variants=index.variantLabels.get(id)||[];
+  for(const variant of variants)for(const label of variant.labels.flatMap(value=>[value,...alternateSizeLabels(value).filter(alias=>!variants.some(other=>other.labels.includes(alias)))])){
+   const length=label.split(' ').length;
+   const prefix=span.start>=length&&tokens.slice(span.start-length,span.start).join(' ')===label;
+   const possessive=/^(?:ka|ki|ke|का|की|के)$/u.test(tokens[span.end]||'');
+   const suffixStart=span.end+Number(possessive);
+   const suffix=tokens.slice(suffixStart,suffixStart+length).join(' ')===label;
+   const coversAll=(start:number,end:number)=>spans.every(candidate=>candidate.start>=start&&candidate.end<=end);
+   const range=prefix&&coversAll(span.start-length,span.end)?[span.start-length,span.end]:
+    suffix&&coversAll(span.start,suffixStart+length)?[span.start,suffixStart+length]:undefined;
+   if(range){
+    const [start,end]=range;
+    anchors.push({...span,start,end});
+    const ids=selected.get(id)||new Set<string>();
+    ids.add(variant.id);
+    selected.set(id,ids);
+   }
+  }
+ }
+ if(selected.size)return {ids:Object.fromEntries([...selected].map(([id,ids])=>[id,[...ids]])),anchors};
+}
+
 export function catalogSpans(text:string,index:CatalogIndex):CatalogSpan[]{
  const canonical=canonicalDishName(normalizeSearchInput(text).unicode);const prior=index.spans.get(canonical);if(prior)return prior;
  const tokens=canonical.split(' ').slice(0,200),found:CatalogSpan[]=[];

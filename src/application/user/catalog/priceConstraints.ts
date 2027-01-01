@@ -31,6 +31,10 @@ export function normalizeMoneySyntax(source:string){
 export function parsePriceConstraints(canonicalSource:string,identityRanges:{start:number;end:number}[]=[]){
  let remaining=canonicalSource,price:PriceConstraint|undefined,unresolved:string|undefined,conflict=false;
  const evidence:{start:number;end:number;text:string;kind:string;value:string}[]=[];
+ // In a total-price clause, "all 4 ka total" counts items, not a ₹4 price.
+ // Leave that span intact for quantityConstraints to compare to the dish count.
+ const quantityReferences=[...canonicalSource.matchAll(/(?:^|\s)(?:all|saare|sare|sabhi|सारे|सभी)\s+(\d+|[\p{L}\p{M}]+)\s+(?:ka|ke|ki|का|के|की)\s+(?=(?:total|combined|kul|कुल)\s)/gu)]
+  .map(m=>({start:m.index!,end:m.index!+m[0].length}));
  const n='(\\d+(?:p\\d{1,2})?)',unit='(?:rs|inr|rupees?|rupe|rupey|rupaye|rupay|rupaiye|rupiya|rupya|रुपये|रुपए|रुपया|रुपीस|रुपीज|रुपी|रूपये|रूपया)',u='(?:'+unit+'\\s*)?',money=u+n+'(?:\\s*'+unit+')?';
  const amount=(value:string)=>Number(value.replace('p','.'));
  const constrain=(next:PriceConstraint)=>{
@@ -38,7 +42,7 @@ export function parsePriceConstraints(canonicalSource:string,identityRanges:{sta
   if(next.min!==undefined&&(price.min===undefined||next.min>price.min)){price.min=next.min;price.minInclusive=next.minInclusive!==false;}else if(next.min===price.min&&next.minInclusive===false)price.minInclusive=false;
   if(next.max!==undefined&&(price.max===undefined||next.max<price.max)){price.max=next.max;price.maxInclusive=next.maxInclusive!==false;}else if(next.max===price.max&&next.maxInclusive===false)price.maxInclusive=false;
  };
- const consume=(pattern:string,apply:(m:RegExpExecArray)=>{kind:string;value:string})=>{for(const m of remaining.matchAll(new RegExp('(?<![\\p{L}\\p{N}])(?:'+pattern+')(?![\\p{L}\\p{N}])','gu'))){if(identityRanges.some(r=>m.index!>=r.start&&m.index!+m[0].length<=r.end))continue;const fact=apply(m);evidence.push({start:m.index!,end:m.index!+m[0].length,text:m[0],...fact});remaining=remaining.slice(0,m.index!)+' '.repeat(m[0].length)+remaining.slice(m.index!+m[0].length);}};
+ const consume=(pattern:string,apply:(m:RegExpExecArray)=>{kind:string;value:string})=>{for(const m of remaining.matchAll(new RegExp('(?<![\\p{L}\\p{N}])(?:'+pattern+')(?![\\p{L}\\p{N}])','gu'))){if(identityRanges.some(r=>m.index!>=r.start&&m.index!+m[0].length<=r.end)||quantityReferences.some(r=>m.index!<r.end&&m.index!+m[0].length>r.start))continue;const fact=apply(m);evidence.push({start:m.index!,end:m.index!+m[0].length,text:m[0],...fact});remaining=remaining.slice(0,m.index!)+' '.repeat(m[0].length)+remaining.slice(m.index!+m[0].length);}};
  const max=(v:string,inclusive=true)=>{const value=amount(v);constrain({max:value,maxInclusive:inclusive});return {kind:'budgetMax',value:String(value)};};
  const min=(v:string,inclusive=true)=>{const value=amount(v);constrain({min:value,minInclusive:inclusive});return {kind:'priceMin',value:String(value)};};
  const exact=(v:string)=>{const value=amount(v);constrain({min:value,max:value});return {kind:'priceExact',value:String(value)};};
@@ -78,6 +82,14 @@ export function parsePriceConstraints(canonicalSource:string,identityRanges:{sta
  consume('(?:ya|or|और|या)\\s+(?:usse|us se|उससे|इससे)\\s+(zyada|jyada|zda|upar|more|above|ज्यादा|ज़्यादा|ऊपर|kam|sasta|less|cheaper|कम|सस्ता)',m=>{
   if(numericPrices.length!==1||numericPrices[0].kind!=='priceExact'&&!/^(?:rs|inr|rupees?|rupe|rupey|rupaye|rupay|rupaiye|rupiya|rupya|रुपये|रुपए|रुपया|रुपीस|रुपीज|रुपी|रूपये|रूपया)\s*\d|^\d+(?:p\d{1,2})?\s*(?:rs|inr|rupees?|rupe|rupey|rupaye|rupay|rupaiye|rupiya|rupya|रुपये|रुपए|रुपया|रुपीस|रुपीज|रुपी|रूपये|रूपया)$/.test(numericPrices[0].text)){unresolved='Which price should I compare with?';return {kind:'unresolved',value:m[0]};}
   const value=Number(numericPrices[0].value),lower=/^(?:kam|sasta|less|cheaper|कम|सस्ता)$/.test(m[1]);price=lower?{max:value,maxInclusive:true}:{min:value,minInclusive:true};return {kind:lower?'budgetMax':'priceMin',value:String(value)};
+ });
+ // An explicit endpoint allowance confirms an already parsed inclusive range.
+ // Missing or exclusive bounds remain unresolved or contradictory.
+ const endpoints=String.raw`(?:with\s+)?(?:both\s+(?:(?:price\s+)?endpoints?|boundary\s+prices?|limits?)\s+(?:(?:are\s+)?(?:allowed|included|acceptable)|(?:are\s+)?okay)|dono\s+(?:boundary\s+prices?|limits?|endpoints?)\s+(?:allowed\s+(?:hai|hain)|(?:bhi\s+)?chal(?:enge|egi|ega))|दोनों\s+(?:सीमाओं?\s+(?:की\s+)?कीमत(?:ें)?|सीमा\s+की\s+कीमत|कीमतें|सीमाएँ)\s+(?:भी\s+)?(?:स्वीकार(?:\s+है|\s+हैं)?|मान्य(?:\s+है|\s+हैं)?))`;
+ consume(endpoints,m=>{
+  if(price?.min===undefined||price.max===undefined)unresolved='Which price range should include both endpoints?';
+  else if(price.minInclusive===false||price.maxInclusive===false)conflict=true;
+  return {kind:'priceAllowance',value:m[0]};
  });
  if(/(?:usse|us se|उससे|इससे)\s+(?:zyada|jyada|zda|upar|more|kam|less|sasta|ज्यादा|ज़्यादा|ऊपर|कम)/u.test(remaining))unresolved='Which price should I compare with?';
  if(evidence.filter(e=>e.kind!=='unresolved').length>1&&/(?:^|\s)(?:or|ya|या)(?:\s|$)/u.test(remaining))unresolved='Please choose one price or a continuous price range.';

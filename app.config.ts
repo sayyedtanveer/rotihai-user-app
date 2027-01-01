@@ -26,8 +26,8 @@ export default (ctx:ConfigContext):ExpoConfig => {
     slug:'roti',owner:'rotihai-users-team',extra:{...base.extra,eas:{projectId:'ec76de4c-fc93-4f3d-9dde-4dbf90765b20'}},
     android:{...base.android,package:qaId,googleServicesFile},
     ios:{...base.ios,bundleIdentifier:qaId},
-    plugins: [...(base.plugins ?? []), './plugins/withWorkDatabaseKeep.cjs'],
-    runtimeVersion: 'qa-customer-native-2',
+    plugins: [...(base.plugins ?? []), './plugins/withWorkDatabaseKeep.cjs', './plugins/withAndroidLaunchWithoutIcon.cjs'],
+    runtimeVersion: 'qa-customer-native-3',
     updates: {
       enabled: true,
       url: 'https://u.expo.dev/ec76de4c-fc93-4f3d-9dde-4dbf90765b20',

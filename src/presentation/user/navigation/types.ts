@@ -5,7 +5,7 @@ export type Routes = {
   Tabs: NavigatorScreenParams<Tabs> | undefined; Catalog: { chefId?: string; categoryId?: string; title?: string; vegetarian?: boolean };
   Product: { id: string; craving?: { revision:number; variantIds:string[]; labels:string[] } }; Checkout: { cartKey: string }; Payment: { id: string; kind: 'order' | 'subscription'; amount?: number };
   OrderDetails: { id: string; paymentAcknowledged?: boolean }; SubscriptionDetails: { id: string }; Subscribe: { planId: string };
-  CustomSubscription: undefined; Profile: undefined; Wallet: undefined; Explore: undefined;
+  CustomSubscription: undefined; Profile: undefined; Wallet: undefined; Explore: { focusSearch?: boolean } | undefined;
   Recovery: undefined; Notifications: undefined; Address: {checkoutCartKey?:string}|undefined; Privacy: undefined;
   Cart: undefined; DeliveryArea: undefined;
 };
