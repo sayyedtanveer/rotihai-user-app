@@ -235,7 +235,10 @@ test('support opens configured WhatsApp with minimal text and falls back to HTTP
 
 test('support occupies browsing layout slots outside quantity, cart and checkout controls',()=>{
  const screen=name=>fs.readFileSync(path.resolve(__dirname,'../src/presentation/user/screens/'+name+'.tsx'),'utf8');
- assert.match(screen('DiscoveryScreen'),/position:"absolute".*alignItems:"flex-start".*<SupportChat\/>.*<SavedPaymentCard\/>.*<CravingBuddy/);
+ const discovery=screen('DiscoveryScreen');
+ assert.match(discovery,/position:"absolute".*alignItems:"flex-start".*<SupportChat\/>.*<SavedPaymentCard\/>.*<CravingBuddy/);
+ assert.match(discovery,/nav\.navigate\('Explore',\{focusSearch:true\}\)[\s\S]*?<HeroBanner/);
+ assert.equal(discovery.match(/<CravingBuddy\b/g).length,1);
  assert.match(screen('CatalogScreens'),/!menu&&<SupportChat\/>/);
  assert.match(screen('DiscoveryScreen'),/explore&&<View[^>]*>\s*<SupportChat\/>/);
  assert.equal(screen('CatalogScreens').match(/<SupportChat/g).length,1);

@@ -90,6 +90,9 @@ This README adopts no new roadmap. Historical review and parity documents descri
 - [Pincode and address](docs/PINCODE_ADDRESS_FLOW.md)
 - [Checkout and order tracking](docs/CHECKOUT_TRACKING_REVIEW.md)
 - [Craving Buddy](docs/CRAVING_BUDDY.md) and [voice tests](docs/VOICE_TESTING.md)
+- [Home food search and Craving Buddy QA evaluation](docs/CRAVING_BUDDY_HOME_SEARCH_QA.md)
+- [Craving Buddy intelligence enhancement](docs/CRAVING_BUDDY_INTELLIGENCE_ENHANCEMENT.md)
+- [Craving Buddy quantity, budget and variants](docs/CRAVING_BUDDY_QUANTITY_VARIANTS.md)
 - [Push setup](docs/MOBILE_PUSH_SETUP.md)
 - [Web/mobile parity baseline](docs/WEB_MOBILE_PARITY.md)
 
@@ -116,6 +119,8 @@ Check cart estimates, saved instructions, the expandable GST breakdown, invoice 
 QA runtime `qa-customer-native-2` requires a new binary for native dependencies and icon changes. Do not send this bundle to runtime 1. For rollback use the prior QA binary and its compatible update, or revert the reviewed integration through a PR. No backend migration is included.
 
 ## QA Android updates
+
+Customer QA runtime qa-customer-native-3 also hides the Android launch icon before the app splash. A new APK is required.
 
 The QA build profile selects the qa channel and the preview environment. New QA binaries use Expo Updates with an explicit QA runtime version and an embedded bundle for offline launch. Increment the native runtime identifier and its assertion before any change to native dependencies, config plugins or Android resources. Earlier APKs with updates disabled require a new installation. Keep the QA API, web and socket origins from the build profile when exporting a compatible update. Never publish an update from another environment.
 

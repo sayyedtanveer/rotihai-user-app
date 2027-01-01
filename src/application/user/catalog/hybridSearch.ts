@@ -6,7 +6,7 @@ import {retrieveCatalogCandidates,recoverCatalogCandidates,catalogCorrection} fr
 import {dishAliases} from './dishAliases';
 import {unresolvedFoodModifiers,tasteVocabulary} from './foodVocabulary';
 import type {SpeechAttempt} from '../../../core/voice/CravingVoiceSession';
-import {quantityConstraints} from './quantityConstraints';
+import {quantityConstraints,totalBudgetFraming} from './quantityConstraints';
 import {normalizeMoneySyntax,priceLabels,type PriceConstraint} from './priceConstraints';
 import {searchFeedback,type SearchFeedback} from './searchFeedback';
 import {normalizeSearchInput,normalizeTasteSpelling,normalizePreferenceSpelling} from './searchNormalization';
@@ -16,7 +16,7 @@ import {finalizeInterpretation,type SearchInterpretation} from './searchInterpre
 import {clauseResiduals} from './clauseResiduals';
 import {conversationRoles} from './conversationRoles';
 import {explicitConstraints} from './explicitConstraints';
-import {buildCatalogIndex,catalogSpans,type CatalogIndex} from './catalogIndex';
+import {buildCatalogIndex,catalogSpans,exactVariantScope,type CatalogIndex,type CatalogSpan} from './catalogIndex';
 import type {CravingIntent,Requirement,CravingMatch,CravingMatches} from './cravingRules';
 import {interpretCraving,matchCraving} from './cravingRules';
 import {canonicalDishName,normalizeDishName,nameSimilarity} from './dishNameSearch';
@@ -110,13 +110,19 @@ export function parseDiscovery(text:string,index?:CatalogIndex){
  const legacyBudget=explicit.price?undefined:interpretCraving(priceResidual).budget;
  // Entity words inside explicit constraints are evidence, not another requested dish.
  dishSpans=dishSpans.filter(span=>!explicit.evidence.some(e=>e.start<=offsets[span.start]&&e.end>=offsets[span.end-1]+requestTokens[span.end-1]?.length));
- const counts=quantityConstraints(explicit.remaining,tokens,spans,!!explicit.price||explicit.budget!==undefined,/\b(?:per|each|prati)\b|प्रति/u.test(explicit.canonicalSource));
+ const budgetFraming=totalBudgetFraming(explicit.remaining,requestTokens,spans,
+  explicit.evidence.filter(e=>['budgetMax','priceMin','priceRange','priceExact'].includes(e.kind)));
+ const insideBudgetFraming=(s:CatalogSpan)=>s.match!=='exact'&&budgetFraming.some(e=>
+  e.start<=offsets[s.start]&&e.end>=offsets[s.end-1]+requestTokens[s.end-1]?.length);
+ dishSpans=dishSpans.filter(s=>!insideBudgetFraming(s));
+ const variant=index?exactVariantScope(text,[...dishSpans,...category],index):undefined;
+ const counts=quantityConstraints(explicit.remaining,tokens,[...spans.filter(s=>!insideBudgetFraming(s)),...(variant?.anchors||[])],!!explicit.price||explicit.budget!==undefined,/\b(?:per|each|prati)\b|प्रति/u.test(explicit.canonicalSource),budgetFraming);
  explicit.remaining=counts.remaining;explicit.evidence.push(...counts.evidence);
  if(counts.unresolved)explicit.unresolved=counts.unresolved;
  const constrained=explicit.remaining.trim().split(/\s+/);
  const retained=new Set(constrained);
  const scopedDiet=explicit.diet||interpretCraving(text).diet;
- const identityPositions=new Set(dishSpans.flatMap(s=>Array.from({length:s.end-s.start},(_,i)=>s.start+i)));
+ const identityPositions=new Set([...dishSpans,...(variant?.anchors||[])].flatMap(s=>Array.from({length:s.end-s.start},(_,i)=>s.start+i)));
  const outside=tokens.filter((t,i)=>!entityPositions.has(i)&&!identityPositions.has(i)&&retained.has(t));
  const context=new Set([...requestWords,...restaurantWords,...locationWords,'from','at','by','s','ka','ki','ke','se','mein','list','bring','send','getting','need','needed','try','trying','wanting','thinking','about','wondering','check','checking','find','help','helping','hungry','lunch','dinner','break','office','work','home','back','after','before','since','been','long','day','weather','rain','raining','outside','evening','morning','boss','scene','sorted','sort','out','usual','usuals','scene','bhidu','boss','haan','arre','arey','accha','acha','toh','to','bata','de','dekh','raha','rahi','tha','thi','ab','abhi','kal','thoda','sa','bas','अपना','अब','अभी','जरा','देखो','मिल','रहा','रही','था','थी']);
  const discourse='lena lene lete kar karo karna karke de do lao laana laane mangao mangwana mangvaana mangwa laa bhejo bhejna dhoondo dhoondho dhoondhna dhundo dikha dikhaye dikhaao bata bataiye bataye milne milen sakte liye hum hume hame main mujko bhookh lagi lag gayi gaya socha soch raha rahe chalo achha haan na naam choice choices decide decided deciding towards leaning sounds sound right my our we in this area place places vendor vendors outlet outlets establishment establishments offering offers carry carrying sells selling selling list listing listings dish dishes item items section sections glass bowl bowls portion portions up down more again else anything everything someone anyone something here around through browse browsing explore exploring search searching eating grab pick get getting let lets me us well okay ok alright sure possible available availability currently stock offer offers deal deals discount discounts tasty delicious स्वादिष्ट menu menus recommendation recommendations please thanks thank मंगवाना मंगवाओ मंगवा मँगवाना मँगवाओ दफ्तर लौटा हूँ लेने बना लेना लाओ भेजो चाहिए बता बताइए बताएं बताओ दिखाना दिखाओ दिखाइए बताना ढूंढो ढूँढो दिखाइए दिखा दो देख मेरे लिए हमें कौन कहाँ यहाँ आसपास दुकान दुकानों';
@@ -124,7 +130,8 @@ export function parseDiscovery(text:string,index?:CatalogIndex){
  // Closed-class grammar and request verbs; food adjectives are deliberately absent.
  const grammar='somewhere anywhere everywhere here there of off into onto upon over through across along among between during until while as if then than because so but however although whether whoever whichever whose whom who why how when where once twice still yet already also too either neither both each every all another other such these those they them their theirs he him his she her hers its itself myself yourself ourselves themselves m d ve re ll t don doesn didn isn aren wasn weren couldn wouldn shouldn must may might shall should will did does done had haven has have been being were was went came come coming prefer preferred rather settle settled thinking thought know knows known knew understand understood remember remembered forget forgotten saw seen see seeing heard hear heard discussing discussed voted chose chosen choose chose wish wishes wished hope hoped hoped expect expected hoping wonder wondered chance possibility possible time times moment minute evening morning afternoon night meal meals eat eats eaten ate bring brought take took taken give gave given help helped locate located app application platform screen page someone somebody anybody nobody person people folks friend friends family colleague colleagues guys sir madam maam buddy dude dost dosto fir phir फिर yeh ye woh wo idhar udhar yahan wahan pe par bhi toh hi hiya apna apni apne aapse tumse inse unse kisika kiska kaunsa kaunsi kaun si wala wali wale log sab hona hoga hoga honge hogi aaya aayi aaye jaaye jayega jayegi jaata jaati jaate jayen chale chalega chalegi chalta chalti karne karte karta karti karu karun kare karein kariye karenge le lo lelo lete lijiye milna milne milta milti milte milenge milengi milaye rakhte rakhta rakhti rakhne rakhna rakha rakhi sunke sunkar suna suno sunna soch sochke sochna socha sochi sochte mangta mangti mangte mangane mangvane mangwane dhundh dhoond dhoondne dhundne bikta bikti bikte mil sakta sakti sakte samjha samjhe samjho bataiye bataye batayen bol bolo boliye intezam jugaad intazam madad khila bhejne irada ummeed उम्मीद मेन्यू ऐप एप किसी कोई तो ही के की का से पर लिए भी सब आप हम मैं मुझे तुम मेरा मेरी आपका अपने हमारी हमारे उसका उसकी उनके सुनिए जी तलाश सोच मंगवाने मंगाने मदद करिए मिलने खोला दर्ज डिश ढूँढ ढूंढ वही लूँगा लूंगा बन गया गई रहे रही है हैं हो हूँ हूं था थे थी सकता सकती सकते देना बताना देखना देखिए रखना रखते मिलना मिलती मिलता करेंगे करें करो';
  grammar.split(' ').forEach(t=>context.add(t));context.add('कर');
- const lexical=outside.filter(t=>!context.has(t)).join(' ');
+ const supplyVerb=/^(?:supply|serve|prepare|fulfill|deliver)$/u;
+ const lexical=outside.filter(t=>!context.has(t)&&!(currentAvailability.supplier&&supplyVerb.test(t))).join(' ');
  const residual=clauseResiduals(lexical,{anchored:spans.length>0||!!scopedDiet,reference:categoryIds.length>0||restaurantIds.length>0,constrained:explicit.requirements.length>0||!!explicit.price||explicit.budget!==undefined||legacyBudget!==undefined,browse:browseRequest});
  const cleaned=residual.text;
  const intent=interpretCraving(dishSpans.length?cleaned:explicitConstraints(cleaned).remaining);intent.text=originalText;intent.softPreferences=preferences.softPreferences;
@@ -163,7 +170,8 @@ export function parseDiscovery(text:string,index?:CatalogIndex){
  const orderedReferences=[...dishSpans,...category].filter(s=>![...dishSpans,...category].some(o=>o!==s&&o.start<=s.start&&o.end>=s.end&&o.end-o.start>s.end-s.start)).sort((a,b)=>a.start-b.start||b.end-a.end);
  const segments:{start:number;end:number;words:string[];categoryIds:string[]}[]=[];
  for(const span of orderedReferences){const previous=segments.at(-1);if(previous&&span.start<previous.end){previous.end=Math.max(previous.end,span.end);if(span.entity.kind==='dish')previous.words=[...new Set([...previous.words,...span.entity.name.split(' ')])];else previous.categoryIds.push(...span.entity.ids);}else segments.push({start:span.start,end:span.end,words:span.entity.kind==='dish'?span.entity.name.split(' '):[],categoryIds:span.entity.kind==='category'?span.entity.ids:[]});}
- if(segments.length>1&&listRequest){
+ const variantScope=variant?.ids;
+ if(segments.length>1&&listRequest&&!variantScope){
   const connector=/^(?:(?:ho|है|हो)\s+)?(?:and|or|aur|ya|और|या)(?:\s+(?:fir|phir|फिर|else))?$/u;
   const composable=segments.length<=8&&segments.slice(1).every((span,i)=>!tokens.slice(segments[i].end,span.start).length||connector.test(tokens.slice(segments[i].end,span.start).join(' ')));
   const first=offsets[segments[0].start],last=offsets[segments.at(-1)!.end-1]+requestTokens[segments.at(-1)!.end-1].length;
@@ -175,6 +183,7 @@ export function parseDiscovery(text:string,index?:CatalogIndex){
    intent.tasteOperator='and';
   }else intent.clarification='Which food and requirements belong together? Please clarify the choices.';
  }
+ if(variantScope&&!intent.clarification)intent.variantScope=variantScope;
  if(intent.catalogOptions&&intent.quantity)intent.clarification='Please clarify the quantity for each food choice.';
  if(explicit.conflict)intent.clarification='Your requirements conflict. Which restriction should apply?';
  if(text.length>1000)intent.clarification='Please shorten your request to one dish and its requirements.';
@@ -222,12 +231,13 @@ export function parseDiscovery(text:string,index?:CatalogIndex){
 export async function searchFood(text:string,products:Product[],chefs:Chef[],categories:Category[],options:HybridOptions&{approvedIntent?:CravingIntent;vocabulary?:ReviewedVocabulary;catalogContext?:CatalogContext;requireStock?:boolean;requireRestaurantAvailable?:boolean;requireProductAvailable?:boolean;recognizerLocale?:string;development?:boolean;diagnostic?:(d:SearchDiagnostic)=>void}={}):Promise<DiscoveryResults>{
  // Single-turn deterministic discovery. The optional model is never invoked here.
  const index=buildCatalogIndex(products,chefs,categories,options.vocabulary);
- const parsed=parseDiscovery(text,index),intent=options.approvedIntent||parsed.intent;
+ const parsed=parseDiscovery(text,index);
+ const intent=options.approvedIntent?{...options.approvedIntent,...(parsed.intent.variantScope?{variantScope:parsed.intent.variantScope}:{})}:parsed.intent;
  const scope=parsed.interpretation.scope;
  const partial=options.speechAttempt?.final===false;
  // Some Android providers end normally after emitting only interim hypotheses.
  // Keep that evidence provisional; never fabricate a final flag or rewrite text.
- const meaning=(p:ReturnType<typeof parseDiscovery>)=>JSON.stringify({groups:p.intent.groups,choices:p.intent.catalogOptions,dishOptions:p.intent.dishOptions,diet:p.intent.diet,price:p.intent.price,budget:p.intent.budget,quantity:p.intent.quantity,priceBasis:p.intent.priceBasis,requirements:p.intent.requirements,tasteOperator:p.intent.tasteOperator,availableOnly:!!p.intent.availableOnly,offerOnly:!!p.intent.offerOnly,excluded:p.intent.excludedDishes,scope:p.interpretation.scope});
+ const meaning=(p:ReturnType<typeof parseDiscovery>)=>JSON.stringify({groups:p.intent.groups,variantScope:p.intent.variantScope,choices:p.intent.catalogOptions,dishOptions:p.intent.dishOptions,diet:p.intent.diet,price:p.intent.price,budget:p.intent.budget,quantity:p.intent.quantity,priceBasis:p.intent.priceBasis,requirements:p.intent.requirements,tasteOperator:p.intent.tasteOperator,availableOnly:!!p.intent.availableOnly,offerOnly:!!p.intent.offerOnly,excluded:p.intent.excludedDishes,scope:p.interpretation.scope});
  const endedInterpretable=partial&&options.speechAttempt?.ended===true&&options.speechAttempt.alternatives.length>0&&!intent.clarification&&options.speechAttempt.alternatives.every(a=>{const other=parseDiscovery(a.transcript,index);return !other.intent.clarification&&meaning(other)===meaning(parsed);});
  if(partial&&!endedInterpretable)intent.clarification=intent.clarification||'Speech ended before a final transcript. Retry or confirm the recognized words.';
  const rejections:Record<string,number>={};
@@ -259,13 +269,16 @@ export async function searchFood(text:string,products:Product[],chefs:Chef[],cat
  if(!matches.exact.length&&!unresolvedSafety&&!intent.requirements.length&&!intent.diet&&!intent.price&&intent.budget===undefined&&!intent.offerOnly&&intent.groups.length>0&&!parsed.interpretation.entities.length&&!catalogSpans(text,index).length&&!intent.clarification&&!candidateIds.size&&!outsideEvidence.length&&context.completeness==='complete'&&context.scope==='global'&&context.fresh)addReason('POSSIBLE_CATALOG_GAP');
  if(!matches.exact.length&&!reasons.length)addReason('NO_MATCH');
  const diagnostics:SearchDiagnostics={vocabularyVersion:options.vocabulary?.version||'builtin',primaryReason:reasons.includes('LOCATION_EXCLUDED')?'LOCATION_EXCLUDED':reasons.includes('RESTRICTION_UNVERIFIED')?'RESTRICTION_UNVERIFIED':reasons.includes('POSSIBLE_CATALOG_GAP')?'POSSIBLE_CATALOG_GAP':reasons.includes('UNAVAILABLE')?'UNAVAILABLE':reasons[0]||'NONE',contributingReasons:reasons,stages:{catalogCount:products.length,eligibleCount:index.allProductIds.size,indexCandidateCount:primary.ids.size,recoveryCandidateCount:recovery.ids.size,retainedCount:matches.exact.length,scopedCandidateCount:candidates.length,missingFactCount:rejections.unverified||0,nonCompliantCount:(rejections['constraint-not-met']||0)+(rejections.diet||0)+(rejections.budget||0)},catalog:{...context,revision:context.revision||index.revision},recognition:{uncertain:!!options.speechAttempt&&(!!partial||!!spelling),...(options.speechAttempt?{final:options.speechAttempt.final,ended:options.speechAttempt.ended}:{})},catalogReferences:{productIds:[...new Set([...parsed.interpretation.entities.filter(e=>e.entity.kind==='dish').flatMap(e=>e.entity.ids),...(spelling?.productIds||[])])].slice(0,20),categoryIds:scope.categoryIds.slice(0,20),restaurantIds:scope.restaurantIds.slice(0,50)},...(spelling?{correction:spelling}:{}),...(recovery.truncated?{recoveryTruncated:true}:{})};
- const correction=partial&&!endedInterpretable?text:options.speechAttempt&&!matches.exact.length?nativeHypothesisSuggestion(text,parsed,index,options.speechAttempt):undefined;
+ const speechCorrection=options.speechAttempt&&!matches.exact.length
+  ?nativeHypothesisSuggestion(text,parsed,index,options.speechAttempt)||speechDishSuggestion(text,parsed,index)
+  :undefined;
+ const correction=speechCorrection||(partial&&!endedInterpretable?text:undefined);
  const grouped=new Map<string,{chef:Chef;matches:CravingMatch[]}>();
  for(const row of matches.exact){const entry=grouped.get(row.chef.id)||{chef:row.chef,matches:[]};entry.matches.push(row);grouped.set(row.chef.id,entry);}
  if(typeof __DEV__!=='undefined'&&__DEV__&&options.development){const structured=structuredIntent(intent);options.diagnostic?.({version:CRAVING_SEARCH_VERSION,rawTranscript:text,recognizerLocale:options.recognizerLocale,normalizedQuery:parsed.normalizedInput,romanRepresentation:parsed.representation.romanSearchText,entities:parsed.interpretation.entities,confidence:parsed.interpretation.confidence,constraints:parsed.interpretation.constraints,reason:intent.clarification||matches.status,transcriptReceived:!!text,dishIntent:structured.dishQuery,normalizedTokens:structured.dishTokens,parserStrategy:parsed.searchIntent,model:'skipped',candidateCount:products.length,matchScores:matches.exact.map(m=>m.score),rejections,finalCount:matches.exact.length});}
  const feedback:SearchFeedback|undefined=!hasAreaCatalog?{kind:'catalog-empty',text:'Is delivery area ka menu abhi nahi mila. Location check karein ya thodi der mein dobara try karein.'}:spelling&&matches.exact.length&&!intent.clarification?{kind:'suggestion',suggestion:spelling.suggestedIdentity,text:'Kya aap '+spelling.suggestedIdentity+' keh rahe hain? Neeche catalog ke related options hain; naam confirm karein.'}:endedInterpretable&&matches.exact.length?{kind:'speech-uncertain',text:'Maine “'+text+'” suna. Neeche matching food options dekh kar naam confirm kar lijiye.'}:correction?{kind:'suggestion',suggestion:correction,text:'Kya aap “'+correction+'” keh rahe hain?'}:searchFeedback(matches,parsed.interpretation.entities.some(e=>e.entity.kind==='dish')||!!intent.groups.length&&!intent.clarification&&intent.groups.every(g=>index.tokens.has(canonicalDishName(g[0]))),index,{verifiedMismatch:!!(rejections['constraint-not-met']||rejections.budget||rejections.diet)&&!rejections.unverified,identityMissing:!candidates.length&&!intent.clarification});
  if(feedback?.suggestion){
-  const signature=(p:ReturnType<typeof parseDiscovery>)=>JSON.stringify({diet:p.intent.diet,budget:p.intent.budget,price:p.intent.price,quantity:p.intent.quantity,priceBasis:p.intent.priceBasis,availableOnly:!!p.intent.availableOnly,offerOnly:!!p.intent.offerOnly,softPreferences:p.intent.softPreferences||[],discoveryCuisine:p.intent.discoveryCuisine,discoveryTaste:p.intent.discoveryTaste,requirements:p.intent.requirements,excluded:p.intent.excludedDishes,scope:p.interpretation.scope});
+  const signature=(p:ReturnType<typeof parseDiscovery>)=>JSON.stringify({diet:p.intent.diet,budget:p.intent.budget,price:p.intent.price,quantity:p.intent.quantity,priceBasis:p.intent.priceBasis,variantScope:p.intent.variantScope,availableOnly:!!p.intent.availableOnly,offerOnly:!!p.intent.offerOnly,softPreferences:p.intent.softPreferences||[],discoveryCuisine:p.intent.discoveryCuisine,discoveryTaste:p.intent.discoveryTaste,requirements:p.intent.requirements,excluded:p.intent.excludedDishes,scope:p.interpretation.scope});
   const safe=(proposal:string)=>{const next=parseDiscovery(proposal,index);return signature(next)===signature(parsed)?proposal:undefined;};
   if(preferenceCorrection&&spelling===preferenceCorrection)feedback.retryQuery=safe(preference.text);
   else if(correction)feedback.retryQuery=safe(correction);
@@ -287,7 +300,7 @@ export async function searchFood(text:string,products:Product[],chefs:Chef[],cat
 function nativeHypothesisSuggestion(original:string,parsed:ReturnType<typeof parseDiscovery>,index:CatalogIndex,attempt:SpeechAttempt){
  if(parsed.interpretation.entities.length||parsed.intent.requirements.length||parsed.intent.excludedDishes?.length)return;
  const top=canonicalDishName(original).split(' '),unsafe=/\b(?:without|no|not|bina|nahi|nahin|with|only|allerg\w*|organic|vegan|sugar|salt|oil|under|above|below|over|less|more)\b|बिना|नहीं|एलर्जी|केवल|\d/u;
- const signature=(p:ReturnType<typeof parseDiscovery>)=>JSON.stringify({diet:p.intent.diet,budget:p.intent.budget,price:p.intent.price,quantity:p.intent.quantity,priceBasis:p.intent.priceBasis,availableOnly:!!p.intent.availableOnly,offerOnly:!!p.intent.offerOnly,softPreferences:p.intent.softPreferences||[],requirements:p.intent.requirements,excluded:p.intent.excludedDishes,scope:p.interpretation.scope});
+ const signature=(p:ReturnType<typeof parseDiscovery>)=>JSON.stringify({diet:p.intent.diet,budget:p.intent.budget,price:p.intent.price,quantity:p.intent.quantity,priceBasis:p.intent.priceBasis,variantScope:p.intent.variantScope,availableOnly:!!p.intent.availableOnly,offerOnly:!!p.intent.offerOnly,softPreferences:p.intent.softPreferences||[],requirements:p.intent.requirements,excluded:p.intent.excludedDishes,scope:p.interpretation.scope});
  const accepted=new Map<string,string>();
  for(const hypothesis of attempt.alternatives.slice(1,4)){
   const words=canonicalDishName(hypothesis.transcript).split(' ');if(words.length!==top.length)continue;
@@ -296,4 +309,15 @@ function nativeHypothesisSuggestion(original:string,parsed:ReturnType<typeof par
   const entityKey=alternate.interpretation.entities.map(e=>e.entity.kind+':'+e.entity.name).sort().join('|');accepted.set(entityKey,hypothesis.transcript);
  }
  return accepted.size===1?[...accepted.values()][0]:undefined;
+}
+
+/** A known speech error can suggest a real menu item without changing the search. */
+function speechDishSuggestion(original:string,parsed:ReturnType<typeof parseDiscovery>,index:CatalogIndex){
+ const {intent}=parsed;
+ if(!intent.clarification||intent.requirements.length||intent.excludedDishes?.length||index.tokens.has('जावा'))return;
+ const heard=/(?<![\p{L}\p{M}])जावा\s+(?:की\s+)?(?:रोटी|roti)(?![\p{L}\p{M}])/u;
+ if(!heard.test(original))return;
+ const proposal=original.replace(heard,'ज्वार रोटी');
+ const next=parseDiscovery(proposal,index);
+ if(!next.intent.clarification&&catalogSpans(proposal,index).some(e=>e.match==='exact'&&e.entity.kind==='dish'&&e.entity.name==='jowar roti'))return proposal;
 }

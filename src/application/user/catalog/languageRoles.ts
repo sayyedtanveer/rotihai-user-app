@@ -3,16 +3,27 @@ import {catalogSpans,type CatalogIndex} from './catalogIndex';
 import type {Requirement} from './cravingRules';
 import {tasteVocabulary,textureVocabulary} from './foodVocabulary';
 import {requestInflection} from './searchNormalization';
+// Compile-time rollback for optional language recovery. Strict checks stay active.
+const languageRecovery=process.env.EXPO_PUBLIC_CRAVING_LANGUAGE_RECOVERY!=='0';
 const referenceObjects=new Set('entry entries listing listings choices options list conditions requirements constraints एंट्री सूची विकल्प शर्तों conditions'.split(' '));
 const referenceLinks=new Set('please the that those these this both all of them show open find bring up satisfying meeting only same hi dono teeno waali wali ko ki ke de do dena dikhao nikaalo khol do दोनों तीनों वाली को की के दीजिए दो'.split(' '));
 /** Deictic presentation clauses refer to catalog entities in another clause.
  * Every token must have a grammatical role; recipe adjectives cannot pass. */
-export function referencePresentationClause(text:string){const tokens=canonicalDishName(text).split(' ');return tokens.some(t=>referenceObjects.has(t))&&tokens.some(t=>/^(?:show|open|find|bring|dikhao|nikaalo|khol)$/u.test(t)||requestInflection(t))&&tokens.every(t=>referenceObjects.has(t)||referenceLinks.has(t)||requestInflection(t));}
+export function referencePresentationClause(text:string){
+ const explicitListPresentation=/^(?:please\s+)?(?:show|keep|include|list)\s+(?:all|both)(?:\s+(?:two|three|four))?(?:\s+(?:of\s+them|(?:named\s+)?(?:dishes|choices|options|items)))?\s+(?:in|on)\s+(?:the\s+)?(?:results?|list)$/u;
+ const canonical=canonicalDishName(text);
+ if(explicitListPresentation.test(canonical))return true;
+ if(languageRecovery&&/^(?:(?:please\s+)?(?:find|search|look up|pull up)\s+(?:for\s+|by\s+)?(?:that|this|the same)\s+(?:(?:current|exact|catalog|menu)\s+)*(?:name|title)|(?:isi|ussi|usi|wahi)\s+(?:naam|title)\s+se\s+(?:search|khoj)\s+(?:karo|kijiye)|(?:इसी|उसी)\s+नाम\s+से\s+(?:खोज|सर्च)\s+(?:करो|करिए|कीजिए))$/u.test(canonical))return true;
+const tokens=canonicalDishName(text).split(' ');return tokens.some(t=>referenceObjects.has(t))&&tokens.some(t=>/^(?:show|open|find|bring|dikhao|nikaalo|khol)$/u.test(t)||requestInflection(t))&&tokens.every(t=>referenceObjects.has(t)||referenceLinks.has(t)||requestInflection(t));}
 
 // Compiled once: grammar and controlled language are independent of catalog data.
 const optionalLexemes=[...Object.entries(tasteVocabulary).flatMap(([value,aliases])=>aliases.map(term=>({term,requirement:{kind:'taste' as const,value}}))),...Object.entries(textureVocabulary).flatMap(([value,aliases])=>aliases.map(term=>({term,requirement:{kind:'texture' as const,value}})))].sort((a,b)=>b.term.length-a.term.length).map(entry=>{
  const escaped=entry.term.replace(/[.*+?^$\{\}()|[\]\\]/g,value=>'\\'+value);
- return {...entry,patterns:[new RegExp('(?:^|[ ,;])((?:(?:taste|flavour|flavor|स्वाद)\\s+)?'+escaped+'\\s+(?:(?:ho|हो)\\s+)?(?:toh?|तो)\\s+(?:achha|accha|acha|अच्छा)\\s+(?:hai|hoga|है|होगा))(?=$|[ ,;])','giu'),new RegExp('(?:^|[ ,;])((?:preferably|ideally|if possible)\\s+'+escaped+')(?=$|[ ,;])','giu'),new RegExp('(?:^|[ ,;])('+escaped+'\\s+(?:would|could)\\s+be\\s+(?:nice|good|great|welcome)\\s+(?:if\\s+possible|preferably))(?=$|[ ,;])','giu')]};
+ const optionalOnly='(?:but\\s+(?:that|it)\\s+is\\s+only\\s+(?:a\\s+)?preference|lekin\\s+(?:woh|wo|yeh|ye)\\s+sirf\\s+preference\\s+hai|लेकिन\\s+(?:यह|वह)\\s+(?:केवल|सिर्फ)\\s+पसंद\\s+है)';
+ const tasteHead='(?:taste|flavour|flavor|स्वाद)';
+ const optionalPredicate='(?:would\\s+be\\s+nice|(?:ho\\s+)?toh?\\s+(?:achha|accha|acha)\\s+(?:hai|hoga)|(?:हो\\s+)?तो\\s+अच्छा\\s+(?:है|होगा))';
+ const explicitOptional=new RegExp('(?:^|[ .,;])((?:a\\s+)?(?:'+tasteHead+'\\s+)?'+escaped+'(?:\\s+'+tasteHead+')?\\s+'+optionalPredicate+'\\s*(?:[,;]\\s*)?'+optionalOnly+')(?=$|[ .,;])','giu');
+ return {...entry,patterns:[...(languageRecovery?[explicitOptional]:[]),new RegExp('(?:^|[ ,;])((?:(?:taste|flavour|flavor|स्वाद)\\s+)?'+escaped+'\\s+(?:(?:ho|हो)\\s+)?(?:toh?|तो)\\s+(?:achha|accha|acha|अच्छा)\\s+(?:hai|hoga|है|होगा))(?=$|[ ,;])','giu'),new RegExp('(?:^|[ ,;])((?:preferably|ideally|if possible)\\s+'+escaped+')(?=$|[ ,;])','giu'),new RegExp('(?:^|[ ,;])('+escaped+'\\s+(?:would|could)\\s+be\\s+(?:nice|good|great|welcome)\\s+(?:if\\s+possible|preferably))(?=$|[ ,;])','giu')]};
 });
 const contextHeads=new Set('phone charger laptop computer notebook bag watch clock tram bus train taxi journey trip commute weather rain window office meeting traffic battery network गाड़ी घड़ी फोन लैपटॉप कंप्यूटर बैग नोटबुक मौसम बारिश ऑफिस दफ्तर'.split(' '));
 const contextDeterminers=new Set('i we main mai maine hum humne मैं मैंने हम हमने my our the this that a an old new small large late early mera meri mere मेरी मेरा मेरे'.split(' '));
@@ -104,11 +115,20 @@ export function requestPredicateFrame(clause:string,index?:CatalogIndex){
  const serving=/^(?:(?:can|could|would|please)\s+)*(?:(?:the|a)\s+)?kitchen\s+(?:please\s+)?(?:send|bring|show|serve)\s+(?:(?:me|us)\s+)?(?:a\s+(?:portion|serving)\s+of)?$/u;
  if(before&&!recipeScope.test(before)&&(provenance.test(before)||serving.test(before))){removed.push({text:before,reason:provenance.test(before)?'reported recommendation source':'serving-request subject and generic unit'});text=words.slice(first.start).join(' ');}
 
+ // A question about types of an identified food browses that food family.
+ replace(/^(?:(?:which|what)\s+(?:types?|kinds?|varieties)\s+of\s+|have\s+you\s+got\s+|(?:kaun(?:\s+kaun)?\s+s[aei]|kis(?:\s+kis)?)\s+(?:type|tarah)\s+k[aei]\s+|(?:कौन(?:\s+कौन)?\s+स[ेीा]|किस(?:\s+किस)?)\s+(?:टाइप|प्रकार|तरह)\s+क[ीेा]\s+)/u,'question about menu offerings');
+
  replace(/\b(?:(?:menu|catalog|list)\s+)?(?:entry|dish|item|option|name)\s+(?:called|named|labelled|titled)\b/gu,'catalog identity naming predicate');
+ if(languageRecovery){
+  replace(/^(?:the\s+)?(?:current\s+)?(?:menu|catalog|catalogue)\s+(?:uses|lists|shows)\s+(?:the\s+)?(?:title|name)\s+/giu,'catalog title introduction');
+  replace(/^(?:current\s+)?(?:menu|catalog)\s+(?:mein|me)\s+(?:title|naam)\s+|^(?:मौजूदा\s+)?(?:मेन्यू|मेनू|कैटलॉग)\s+में\s+नाम\s+/gu,'catalog title introduction');
+ }
  replace(/\b(?:newly|recently)\s+(?:named|added|listed)\b/gu,'catalog identity status framing');
  replace(/\b(?:current|live|updated|full|complete|entire)\s+(?:menu|catalog|listing|list)\b/gu,'current catalog reference');
  replace(/(?:मेरी|हमारी)\s+(?:खाने\s+की\s+)?(?:पसंद|पसन्द|चॉइस)(?:\s+(?:आज|अभी))?/gu,'Hindi choice predicate');
  replace(/\b(?:is|are)\s+(?:(?:my|our|the)\s+(?:choice|request|selection)|(?:(?:the\s+)?(?:one|food|dish|option)\s+)?(?:what|that)?\s*(?:i|we)\s+(?:really\s+)?(?:want|need|meant|chose|choose|requested))\b/gu,'food selection predicate');
+ if(languageRecovery) replace(/^(?:(?:my|our)\s+)?(?:main|first|primary)\s+(?:choice|pick)\s*(?:is\s+)?|^(?:(?:मेरी|हमारी)\s+)?मुख्य\s+पसंद\s*/gu,'primary dish selection framing');
+ replace(/\b(?:i am|we are|i m|we re)\s+comparing\b/gu,'explicit comparison framing');
  replace(/\b(?:appear|appears|shown|listed)\s+(?:in|on)\s+(?:the\s+)?(?:results?|list|menu|cards?)\b/gu,'catalog presentation predicate');
  replace(/\b(?:would|could)\s+(?:help|suit)(?:\s+(?:me|us))?\b/gu,'request benefit predicate');
  replace(/\b(?:looks?|sounds?)\s+(?:interesting|good|nice|great|appealing)\b/gu,'non-restrictive evaluation predicate');
@@ -135,19 +155,23 @@ export function requestPredicateFrame(clause:string,index?:CatalogIndex){
 
 /** Explicit current fulfillment is separate from browsing today's menu. */
 export function requestedCurrentAvailability(source:string,index?:CatalogIndex){
- if(!/\b(?:now|currently|abhi|only|sirf|in stock)\b|अभी|सिर्फ/u.test(source.toLowerCase()))return {requested:false,unresolved:undefined};
+ if(!/\b(?:now|currently|abhi|only|sirf|in stock)\b|अभी|सिर्फ/u.test(source.toLowerCase()))return {requested:false,unresolved:undefined,supplier:false};
  const clauses=source.split(/[,;.!?।]+/u).map(raw=>{
   const tokens=canonicalDishName(raw).split(' '),positions=new Set((index?catalogSpans(raw,index):[]).filter(s=>s.match==='exact').flatMap(s=>Array.from({length:s.end-s.start},(_,i)=>s.start+i)));
   return tokens.filter((_,i)=>!positions.has(i)).join(' ');
  });
- let requested=false,unresolved:string|undefined;
+ let requested=false,supplierRequest=false,unresolved:string|undefined;
  for(const clause of clauses){
   if(/\b(?:in stock|available now|only\s+(?:currently\s+)?(?:available|open)|sirf\s+(?:abhi\s+)?(?:available|open))\b|सिर्फ\s+(?:अभी\s+)?उपलब्ध/u.test(clause))requested=true;
   const current=/\b(?:now|currently|abhi)\b|अभी/u.test(clause);if(!current)continue;
   const availability=/\b(?:available|open|orderable|in stock)\b|उपलब्ध|खुल[ीाे]/u.test(clause);
   const predicate=/\b(?:can|could|may)\s+(?:i|we)\s+(?:please\s+)?order\b|\border\s+(?:kar|ho)\s+sak(?:ta|ti|te)\b|\bmil\s+sak(?:ta|ti|te)\b|ऑर्डर\s+(?:कर|हो)\s+सक(?:ता|ती|ते)|मिल\s+सक(?:ता|ती|ते)/u.test(clause);
-  if(/\b(?:not|nahi|nahin|never)\b|नहीं|नही|मत/u.test(clause)&&(availability||predicate||/^(?:not now|abhi nahi|अभी नहीं)(?:\s|$)/u.test(clause)))unresolved='Please clarify whether you want currently orderable food.';
-  if(availability||predicate)requested=true;
+  const supplier=/\b(?:can|could|which|what)\s+(?:(?:any|a|the|nearby|local)\s+)*(?:kitchens?|restaurants?|chefs?|places?|vendors?)\s+(?:can\s+|could\s+)?(?:supply|serve|prepare|fulfill|deliver)\b/u.test(clause);
+  const currentOrder=/\border\s+ke\s+liye(?:\s+abhi)?\s+mil\s+rah[aiet]+\b|ऑर्डर\s+के\s+लिए(?:\s+अभी)?\s+मिल\s+रह[ाीे]/u.test(clause);
+  const localSupplier=/\b(?:kaun\s+s[aei]|kauns[aei]|kis)\s+(?:kitchen|chef|restaurant)\s+(?:abhi\s+)?(?:de|bana|bhej)\s+sak(?:ta|ti|te)\b|(?:कौन\s+स[ाीे]|किस)\s+(?:किचन|रसोई|शेफ|रेस्टोरेंट)\s+(?:अभी\s+)?(?:दे|बना|भेज)\s+सक(?:ता|ती|ते)/u.test(clause);
+  if(/\b(?:not|nahi|nahin|never)\b|नहीं|नही|मत/u.test(clause)&&(availability||predicate||supplier||currentOrder||localSupplier||/^(?:not now|abhi nahi|अभी नहीं)(?:\s|$)/u.test(clause)))unresolved='Please clarify whether you want currently orderable food.';
+  if(availability||predicate||supplier||currentOrder||localSupplier)requested=true;
+  if(supplier)supplierRequest=true;
  }
- return {requested,unresolved};
+ return {requested,unresolved,supplier:supplierRequest};
 }

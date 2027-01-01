@@ -7,3 +7,65 @@ test('3.3.1 explicit current matching cannot be overridden by discovery options'
 test('3.3.1 availability vocabulary in exact catalog names creates no optional filter',async()=>{for(const name of ['Now Available Basket','Only Open Parcel','Abhi Order Bowl']){const p={...d.products[0],id:'literal',name,stockQuantity:0,isAvailable:false};const r=await searchFood(name,[p],d.chefs,d.categories);assert.deepEqual(r.exact.map(x=>x.product.id),['literal']);assert.equal(!!r.intent.availableOnly,false);}});
 test('3.3.1 future fulfillment is not certified as current',async()=>{const p={...d.products[0],id:'preorder',chefId:'closed',fulfillmentMode:'preorder'};const r=await searchFood(p.name+' available now',[p],d.chefs,d.categories);assert.equal(r.exact.length,0);});
 test('3.3.1 made-to-order retains its existing no-stock business rule',async()=>{const p={...d.products[0],id:'custom',madeToOrder:true,stockQuantity:0};const r=await searchFood('two '+p.name+' available now',[p],d.chefs,d.categories);assert.deepEqual(r.exact.map(x=>x.product.id),['custom']);});
+
+test('an immediate kitchen supply request excludes unavailable dishes',async()=>{
+ const result=await searchFood('Which kitchen can supply Willow Millet Parcel now?',d.products,d.chefs,d.categories);
+ assert.equal(result.intent.availableOnly,true);
+ assert.deepEqual(result.exact.map(row=>row.product.id).sort(),['cheap','costly','limited']);
+});
+test('a request to keep all named choices returns each grounded dish',async()=>{
+ const third={...d.products[0],id:'third',name:'Juniper Corn Basket'};
+ const result=await searchFood('I am comparing Willow Millet Parcel, Dawn Rice Cup, and Juniper Corn Basket; keep all three choices in the results.',[d.products[0],d.products.at(-1),third],d.chefs,d.categories);
+ assert.deepEqual(result.exact.map(row=>row.product.id).sort(),['cheap','sizes','third']);
+});
+
+test('a named variant is kept when a browsing clause contains an unrelated use of or',async()=>{
+ const product={...d.products.at(-1),name:'Cedar Plum Cooler',variants:d.products.at(-1).variants.map((v,i)=>({...v,name:['Short Glass','Tall Glass','Retired Glass'][i]}))};
+ for(const query of ['Short Glass Cedar Plum Cooler ka menu dikhao, aaj stock ho ya na ho','Cedar Plum Cooler Short Glass']){
+  const result=await searchFood(query,[product],d.chefs,d.categories);
+  assert.equal(result.exact.length,1);
+  assert.deepEqual(result.exact[0].product.variants.map(v=>v.id),['small']);
+  assert.equal(result.intent.availableOnly,false);
+ }
+ const retired=await searchFood('Cedar Plum Cooler Retired Glass',[product],d.chefs,d.categories);
+ assert.deepEqual(retired.exact,[]);
+ const allSizes=await searchFood('Cedar Plum Cooler',[product],d.chefs,d.categories);
+ assert.deepEqual(allSizes.exact[0].product.variants.map(v=>v.id).sort(),['large','small']);
+});
+test('a Hindi or Hinglish current-order phrase requires stock',async()=>{
+ for(const query of ['Willow Millet Parcel abhi order ke liye mil raha hai kya','Willow Millet Parcel order ke liye abhi mil rahi hai kya','two Willow Millet Parcel abhi kaun sa kitchen de sakta hai']){
+  const result=await searchFood(query,d.products,d.chefs,d.categories);
+  assert.equal(result.intent.availableOnly,true);
+  assert.deepEqual(result.exact.map(row=>row.product.id).sort(),query.startsWith('two')?['cheap','costly']:['cheap','costly','limited']);
+ }
+});
+
+test('explicit inclusive endpoints preserve the extracted price range',async()=>{
+ for(const query of ['Willow Millet Parcel between 45 and 85 rupees per item, with both endpoints allowed','Willow Millet Parcel per item 45 se 85 rupees ke beech chahiye; dono boundary prices allowed hain','Willow Millet Parcel प्रति आइटम 45 से 85 रुपये के बीच चाहिए; दोनों सीमा की कीमत स्वीकार है']){
+  const result=await searchFood(query,d.products,d.chefs,d.categories);
+  assert.deepEqual(result.intent.price,{min:45,minInclusive:true,max:85,maxInclusive:true});
+  assert.deepEqual(result.exact.map(row=>row.product.id).sort(),['cheap','costly']);
+ }
+ const conflict=await searchFood('Willow Millet Parcel above 45 and below 85 rupees, both endpoints allowed',d.products,d.chefs,d.categories);
+ assert.equal(conflict.status,'clarify');
+ assert.deepEqual(conflict.exact,[]);
+});
+
+test('a clearly optional taste preference does not filter out a named dish',async()=>{
+ for(const query of ['My main choice is Willow Millet Parcel. A spicy taste would be nice, but that is only a preference.','Main choice Willow Millet Parcel hai. Spicy taste ho toh achha hai, lekin woh sirf preference hai.','मुख्य पसंद Willow Millet Parcel है। स्वाद तीखा हो तो अच्छा है, लेकिन यह केवल पसंद है।']){
+  const result=await searchFood(query,d.products,d.chefs,d.categories);
+  assert.deepEqual(result.intent.softPreferences,[{kind:'taste',value:'spicy'}],query);
+  assert.equal(result.exact.length,6);
+ }
+ const strict=await searchFood('Willow Millet Parcel must be spicy',d.products,d.chefs,d.categories);
+ assert.deepEqual(strict.exact,[]);
+});
+
+test('a live catalog name resolves through explicit menu-title framing',async()=>{
+ for(const query of ['The current menu uses the title Willow Millet Parcel. Search by that title.','Current menu mein title Willow Millet Parcel hai. Isi title se search karo.','मौजूदा मेन्यू में नाम Willow Millet Parcel है। इसी नाम से खोज कीजिए।']){
+  const result=await searchFood(query,d.products,d.chefs,d.categories);
+  assert.equal(result.exact.length,6,query);
+ }
+ const guarded=await searchFood('The current menu uses the title Willow Millet Parcel without onion. Search by that title.',d.products,d.chefs,d.categories);
+ assert.deepEqual(guarded.exact,[]);
+});
